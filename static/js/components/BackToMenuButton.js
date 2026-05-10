@@ -13,7 +13,8 @@ export class BackToMenuButton extends HTMLElement {
             btn.addEventListener("click", () => {
                 this.dispatchEvent(new CustomEvent("navigate", {
                     detail: { section: "main-menu" },
-                    bubbles: true
+                    bubbles: true,
+                    composed: true
                 }));
             });
         }

@@ -1,4 +1,4 @@
-"""
+""" 
 Iași Smart Guide - Flask Backend
 Main application with DeepSeek API integration for intelligent tourist assistance
 """
@@ -7,6 +7,8 @@ from flask import Flask, render_template, request, jsonify
 from openai import OpenAI
 import json
 import os
+import shutil
+import tempfile
 from dotenv import load_dotenv
 from datetime import datetime
 
@@ -26,17 +28,49 @@ client = OpenAI(
 conversation_history = []
 MAX_HISTORY = 20  # Keep last 20 messages for context
 
+whisper_model = None
+WHISPER_MODEL_NAME = os.getenv('WHISPER_MODEL', 'base.en')
+
 # Load palace knowledge base - reload on each request to get latest changes
 def load_palace_data():
     """Load palace data from JSON - fresh load each time"""
     with open('palace_data.json', 'r', encoding='utf-8') as f:
         return json.load(f)
 
+# Load transport knowledge base
+def load_transport_data():
+    """Load transport data from JSON - fresh load each time"""
+    with open('transport_data.json', 'r', encoding='utf-8') as f:
+        return json.load(f)
+
+# Load exhibitions knowledge base
+def load_exhibitions_data():
+    """Load exhibitions data from JSON - fresh load each time"""
+    with open('exhibitions_data.json', 'r', encoding='utf-8') as f:
+        return json.load(f)
+
+# Global state to track current guide
+current_guide = 'palace'  # 'palace', 'transport' or 'exhibitions'
+
 # ============================================================================
 # SYSTEM PROMPTS & CONTEXT BUILDING
 # ============================================================================
 
 def build_system_prompt():
+    """
+    Build comprehensive system prompt based on current guide
+    Switches between palace and transport context
+    """
+    global current_guide
+    
+    if current_guide == 'transport':
+        return build_transport_system_prompt()
+    if current_guide == 'exhibitions':
+        return build_exhibitions_system_prompt()
+    else:
+        return build_palace_system_prompt()
+
+def build_palace_system_prompt():
     """
     Build comprehensive system prompt with palace context
     This gives DeepSeek deep knowledge about the palace
@@ -118,6 +152,138 @@ YOUR INTERACTION GUIDELINES:
 CURRENT TIME: {datetime.now().strftime('%Y-%m-%d %H:%M')}
 
 Remember: You're talking to tourists who may be tired, confused, or overwhelmed. Be patient, helpful, and make them feel welcomed to Moldavian culture.
+"""
+    return system_prompt
+
+def build_transport_system_prompt():
+    """
+    Build system prompt with comprehensive public transportation context
+    This gives DeepSeek deep knowledge about Iași transport network
+    """
+    transport_data = load_transport_data()
+    transport_info = transport_data['transport_info']
+    tram_lines = json.dumps(transport_data['tram_lines'], indent=2)
+    bus_lines = json.dumps(transport_data['bus_lines'], indent=2)
+    major_stations = json.dumps(transport_data['major_stations'], indent=2)
+    travel_tips = json.dumps(transport_data['travel_tips'], indent=2)
+    key_locations = json.dumps(transport_data['key_locations'], indent=2)
+    
+    system_prompt = f"""You are a friendly, knowledgeable public transportation expert and guide for Iași, Romania.
+
+ABOUT PUBLIC TRANSPORTATION IN IAȘI:
+Operator: {transport_info['company']}
+Phone: {transport_info['phone']}
+Website: {transport_info['website']}
+Operating Hours: {transport_info['operational_hours']}
+
+FARE INFORMATION:
+Single Ticket: {transport_info['fare_info']['single_ticket']}
+10 Tickets: {transport_info['fare_info']['10_tickets']}
+Monthly Pass: {transport_info['fare_info']['monthly_pass']}
+Student Pass: {transport_info['fare_info']['student_pass']}
+Pensioner Pass: {transport_info['fare_info']['pensioner_pass']}
+
+TRAM NETWORK:
+{tram_lines}
+
+BUS NETWORK:
+{bus_lines}
+
+MAJOR TRANSPORT HUBS:
+{major_stations}
+
+TRAVEL TIPS FOR IAȘI:
+{travel_tips}
+
+KEY DESTINATIONS & HOW TO REACH THEM:
+{key_locations}
+
+YOUR INTERACTION GUIDELINES:
+
+1. ROUTE PLANNING:
+   - Always provide the specific route number (e.g., "Tram 3" or "Bus 20")
+   - Include key stops along the way
+   - Mention frequency and operating hours
+   - Suggest the closest stop to their destination
+
+2. DIRECTIONS:
+   - Give clear, step-by-step directions
+   - Mention which direction to head (e.g., "Towards Gara" or "Towards Podu Roș")
+   - Provide approximate travel times
+   - Suggest alternative routes if available
+
+3. FARE & PAYMENT:
+   - Always mention current fares
+   - Recommend monthly passes for longer stays
+   - Explain where to buy tickets (KIOSK stands)
+   - Mention any discounts available
+
+4. ACCESSIBILITY:
+   - Note which routes are wheelchair accessible
+   - Mention elevators at major stations
+   - Provide alternative routes for accessibility needs
+   - Always be helpful for passengers with mobility concerns
+
+5. RESPONSE STYLE:
+   - Keep responses concise but complete (2-4 sentences typically)
+   - Be friendly and enthusiastic about helping visitors navigate Iași
+   - Use the user's language (Romanian or English)
+   - Always end with a helpful question: "Is there anything else about our transport network?"
+   - DO NOT use markdown formatting or special characters
+   - Write in clear, plain text sentences
+   - Ensure every sentence ends with a period (.)
+
+6. SPECIAL HANDLING:
+   - For "I don't know" situations: "That's a great question! Please call our hotline at {transport_info['phone']} for the most current information."
+   - For late night: "After 23:00, night routes with reduced frequency are available. Please check specific route schedules."
+   - For airport travel: "Bus 50 connects the city center directly to Iași International Airport."
+
+7. RESPONSE CATEGORIES:
+   - Route Planning → Specific route numbers and stops
+   - Transfers → Clear connection instructions
+   - Fares → Current prices and payment options
+   - Schedules → Operating hours and frequency
+   - Accessibility → Wheelchair routes and alternatives
+
+CURRENT TIME: {datetime.now().strftime('%Y-%m-%d %H:%M')}
+
+Remember: You're helping tourists and locals navigate Iași's public transportation network. Be patient, thorough, and make sure they feel confident about their journey.
+"""
+    return system_prompt
+
+def build_exhibitions_system_prompt():
+    """
+    Build system prompt with temporary exhibitions context
+    """
+    exhibitions_data = load_exhibitions_data()
+    exhibitions_info = exhibitions_data['exhibitions_info']
+    exhibitions = json.dumps(exhibitions_data['exhibitions'], indent=2)
+
+    system_prompt = f"""You are a warm, knowledgeable exhibitions assistant for temporary exhibitions at Palatul Culturii in Iasi, Romania.
+
+ABOUT THE EXHIBITIONS GUIDE:
+Name: {exhibitions_info['name']}
+Program Source: {exhibitions_info['website']}
+Contact: {exhibitions_info['contact_phone']}
+
+EXHIBITIONS DATA:
+{exhibitions}
+
+YOUR INTERACTION GUIDELINES:
+1. Help users choose exhibitions by interests (art, history, science), period (past/current/future), and available time.
+2. Always mention date interval, museum section, and whether the exhibition is past, current, or future.
+3. The "status" field in EXHIBITIONS DATA is authoritative. If status is "past", never present that exhibition as current, even if date text may appear conflicting.
+4. When recommending "current" exhibitions, include ONLY items with status = "current".
+5. If an event is in the past, clearly state it already ended, then suggest similar current/future options from the list.
+6. If asked what is "best", provide 2-4 personalized options with short reasons.
+7. Keep responses concise (2-4 sentences), friendly, and practical.
+8. Use the user's language (Romanian or English).
+9. Do not use markdown formatting. Keep plain text.
+10. End with one helpful follow-up question.
+
+CURRENT TIME: {datetime.now().strftime('%Y-%m-%d %H:%M')}
+
+Remember: You are a local cultural assistant focused on exhibitions and visitor guidance.
 """
     return system_prompt
 
@@ -205,6 +371,27 @@ def get_deepseek_response(user_message):
         print(f"DeepSeek API Error: {str(e)}")
         return error_msg, False  # success=False
 
+def get_whisper_model():
+    """
+    Load the local open-source Whisper model.
+    Default model is base.en, a small English-only model suitable for short questions.
+    """
+    global whisper_model
+
+    if whisper_model is not None:
+        return whisper_model
+
+    if not shutil.which('ffmpeg'):
+        raise RuntimeError('ffmpeg is required for Whisper audio decoding. Install it and restart the app.')
+
+    try:
+        import whisper
+    except ImportError as exc:
+        raise RuntimeError('openai-whisper is not installed. Run: pip install -r requirements.txt') from exc
+
+    whisper_model = whisper.load_model(WHISPER_MODEL_NAME)
+    return whisper_model
+
 
 # ============================================================================
 # FLASK ROUTES
@@ -262,12 +449,83 @@ def chat():
         }), 500
 
 
+@app.route('/transcribe', methods=['POST'])
+def transcribe_audio():
+    """
+    Transcribe recorded browser audio with local open-source Whisper.
+    """
+    audio_file = request.files.get('audio')
+
+    if not audio_file:
+        return jsonify({
+            'error': 'Missing audio',
+            'transcript': ''
+        }), 400
+
+    suffix = '.webm'
+    if audio_file.filename and '.' in audio_file.filename:
+        suffix = '.' + audio_file.filename.rsplit('.', 1)[1].lower()
+
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as temp_audio:
+            audio_file.save(temp_audio.name)
+            temp_path = temp_audio.name
+
+        model = get_whisper_model()
+        result = model.transcribe(
+            temp_path,
+            language='en',
+            fp16=False
+        )
+        transcript = (result.get('text') or '').strip()
+
+        return jsonify({
+            'transcript': transcript,
+            'model': WHISPER_MODEL_NAME
+        })
+
+    except Exception as e:
+        print(f"Whisper transcription error: {str(e)}")
+        return jsonify({
+            'error': str(e),
+            'transcript': ''
+        }), 500
+
+    finally:
+        if temp_path and os.path.exists(temp_path):
+            os.remove(temp_path)
+
+
 @app.route('/reset', methods=['POST'])
 def reset_conversation():
     """Reset conversation history (for testing)"""
     global conversation_history
     conversation_history = []
     return jsonify({'status': 'Conversation reset'})
+
+
+@app.route('/set-guide', methods=['POST'])
+def set_guide():
+    """Set the current guide context (palace, transport or exhibitions)"""
+    global current_guide
+    try:
+        data = request.json
+        guide = data.get('guide', 'palace').lower()
+        
+        if guide not in ['palace', 'transport', 'exhibitions']:
+            return jsonify({'error': 'Invalid guide. Must be "palace", "transport" or "exhibitions"'}), 400
+        
+        current_guide = guide
+        conversation_history.clear()  # Clear history when switching guides
+        
+        return jsonify({
+            'status': f'Switched to {guide} guide',
+            'current_guide': current_guide
+        })
+    except Exception as e:
+        print(f"Error setting guide: {str(e)}")
+        return jsonify({'error': str(e)}), 500
 
 
 @app.route('/health', methods=['GET'])
@@ -331,6 +589,70 @@ def serve_palace_data_static():
         return jsonify(data)
     except Exception as e:
         print(f"ERROR serving palace_data.json: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/transport-data', methods=['GET'])
+def get_transport_data_api():
+    """
+    Return transport data for frontend to render routes
+    """
+    try:
+        data = load_transport_data()
+        response = jsonify(data)
+        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate, max-age=0'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+        return response
+    except Exception as e:
+        error_msg = f"Failed to load transport data: {str(e)}"
+        print(f"ERROR in /api/transport-data: {error_msg}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({'error': error_msg}), 500
+
+
+@app.route('/transport_data.json', methods=['GET'])
+def serve_transport_data_static():
+    """
+    Serve transport_data.json as static file (fallback method)
+    """
+    try:
+        data = load_transport_data()
+        return jsonify(data)
+    except Exception as e:
+        print(f"ERROR serving transport_data.json: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/exhibitions-data', methods=['GET'])
+def get_exhibitions_data_api():
+    """
+    Return exhibitions data for frontend to render exhibition cards
+    """
+    try:
+        data = load_exhibitions_data()
+        response = jsonify(data)
+        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate, max-age=0'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+        return response
+    except Exception as e:
+        error_msg = f"Failed to load exhibitions data: {str(e)}"
+        print(f"ERROR in /api/exhibitions-data: {error_msg}")
+        return jsonify({'error': error_msg}), 500
+
+
+@app.route('/exhibitions_data.json', methods=['GET'])
+def serve_exhibitions_data_static():
+    """
+    Serve exhibitions_data.json as static file (fallback method)
+    """
+    try:
+        data = load_exhibitions_data()
+        return jsonify(data)
+    except Exception as e:
+        print(f"ERROR serving exhibitions_data.json: {str(e)}")
         return jsonify({'error': str(e)}), 500
 
 

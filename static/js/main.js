@@ -5,6 +5,10 @@
 import {
     loadPalaceData,
     getRoomById,
+    loadTransportData,
+    getRouteById,
+    loadExhibitionsData,
+    getExhibitionById
 } from './data.js';
 import '/static/js/components/banner/Banner.js';
 import '/static/js/components/banner/ReloadButton.js';
@@ -15,6 +19,14 @@ import '/static/js/components/BackToMenuButton.js';
 import '/static/js/components/TransportGuide.js';
 import '/static/js/components/ExhibitionsGuide.js';
 import '/static/js/components/sidebar/Sidebar.js';
+import '/static/js/components/sidebar/RouteItem.js';
+import '/static/js/components/sidebar/TransportSidebar.js';
+import '/static/js/components/sidebar/TransportSidebarSearch.js';
+import '/static/js/components/sidebar/TransportSidebarFilter.js';
+import '/static/js/components/sidebar/ExhibitionsSidebar.js';
+import '/static/js/components/sidebar/ExhibitionsSidebarSearch.js';
+import '/static/js/components/sidebar/ExhibitionsSidebarFilter.js';
+import '/static/js/components/sidebar/ExhibitionItem.js';
 import '/static/js/components/chatarea/ChatArea.js';
 import '/static/js/components/chatarea/DefaultMessage.js';
 import '/static/js/components/chatarea/UserMessage.js';
@@ -63,6 +75,10 @@ console.log("MAIN LOADED")
 // INITIALIZATION
 let palaceData = null;
 let allRooms = [];
+let transportData = null;
+let allRoutes = [];
+let exhibitionsData = null;
+let allExhibitions = [];
 // i dont put all the event listeners in a setupeventlisteners() function
 // for now. because it is better to have them visible here at the moment
 // to get a better idea about application structure
@@ -76,6 +92,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (sidebar) {
         sidebar.setRooms(allRooms);
     }
+
+    // Load transport data
+    console.log('Loading transport data...');
+    const transportResult = await loadTransportData();
+    if (transportResult) {
+        transportData = transportResult.transportData;
+        allRoutes = transportResult.allRoutes;
+        const transportSidebar = document.querySelector("transport-sidebar-element");
+        if (transportSidebar) {
+            transportSidebar.setRoutes(allRoutes);
+        }
+        console.log('✓ Transport data loaded:', allRoutes.length, 'routes');
+    }
+
+    // Load exhibitions data
+    console.log('Loading exhibitions data...');
+    const exhibitionsResult = await loadExhibitionsData();
+    if (exhibitionsResult) {
+        exhibitionsData = exhibitionsResult.exhibitionsData;
+        allExhibitions = exhibitionsResult.allExhibitions;
+        const exhibitionsSidebar = document.querySelector("exhibitions-sidebar-element");
+        if (exhibitionsSidebar) {
+            exhibitionsSidebar.setExhibitions(allExhibitions);
+        }
+        console.log('✓ Exhibitions data loaded:', allExhibitions.length, 'items');
+    }
+
     console.log('App ready!');
     
     // Show main menu on startup
@@ -83,11 +126,30 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 // Navigation event listener
-document.addEventListener('navigate', (e) => {
+document.addEventListener('navigate', async (e) => {
     const section = e.detail?.section;
     if (section) {
         if (section === 'palace-guide' && palaceData) {
+            // Set guide context on backend
+            await fetch('/set-guide', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ guide: 'palace' })
+            });
             // Initialize palace guide if needed
+        } else if (section === 'transport-guide') {
+            // Set guide context on backend
+            await fetch('/set-guide', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ guide: 'transport' })
+            });
+        } else if (section === 'exhibitions-guide') {
+            await fetch('/set-guide', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ guide: 'exhibitions' })
+            });
         }
         navigateToSection(section);
     }
@@ -105,8 +167,39 @@ document.addEventListener("room-selected", (e) => {
     chat.addMessage("assistant", htmlMessage, true);
 });
 
+document.addEventListener("route-selected", (e) => {
+    const routeId = e.detail;
+    const route = getRouteById(routeId);
+    if (!route) {
+        console.error("Route not found:", routeId);
+        return;
+    }
+    const chat = document.querySelector("transport-guide");
+    const htmlMessage = buildRouteInfoMessage(route);
+    chat.addMessage("assistant", htmlMessage, true);
+});
+
+document.addEventListener("exhibition-selected", (e) => {
+    const exhibitionId = e.detail;
+    const exhibition = getExhibitionById(exhibitionId);
+    if (!exhibition) {
+        console.error("Exhibition not found:", exhibitionId);
+        return;
+    }
+    const chat = document.querySelector("exhibitions-guide");
+    const htmlMessage = buildExhibitionInfoMessage(exhibition);
+    chat.addMessage("assistant", htmlMessage, true);
+});
+
 document.addEventListener("reset-clicked", () => {
-    const chat = document.querySelector("chat-area");
+    let chat = null;
+    if (currentSection === 'transport-guide') {
+        chat = document.querySelector("transport-guide");
+    } else if (currentSection === 'exhibitions-guide') {
+        chat = document.querySelector("exhibitions-guide");
+    } else {
+        chat = document.querySelector("chat-area");
+    }
     chat?.reset();
     conversation = [];
     showToast('Chat reset', 'info');
@@ -114,7 +207,22 @@ document.addEventListener("reset-clicked", () => {
 
 document.addEventListener("chat-submit", async (e) => {
     const message = e.detail;
-    const chat = document.querySelector("chat-area");
+    
+    // Get the chat element based on current section
+    let chat = null;
+    if (currentSection === 'transport-guide') {
+        chat = document.querySelector("transport-guide");
+    } else if (currentSection === 'exhibitions-guide') {
+        chat = document.querySelector("exhibitions-guide");
+    } else {
+        chat = document.querySelector("chat-area");
+    }
+    
+    if (!chat) {
+        console.error("Chat element not found");
+        return;
+    }
+    
     conversation.push({ role: "user", content: message });
     chat.addMessage("user", message);
     try {
@@ -134,7 +242,14 @@ document.addEventListener("chat-submit", async (e) => {
 });
 
 document.addEventListener("info-clicked", () => {
-    const chat = document.querySelector("chat-area");
+    let chat = null;
+    if (currentSection === 'transport-guide') {
+        chat = document.querySelector("transport-guide");
+    } else if (currentSection === 'exhibitions-guide') {
+        chat = document.querySelector("exhibitions-guide");
+    } else {
+        chat = document.querySelector("chat-area");
+    }
     chat?.showInfo();
 });
 
@@ -270,6 +385,147 @@ function formatType(type) {
         .split(' ')
         .map(word => word.charAt(0).toUpperCase() + word.slice(1))
         .join(' ');
+}
+
+function buildRouteInfoMessage(route) {
+    const safeNumber = escapeHtml((route.number || '').replace(/\*/g, ''));
+    const safeName = escapeHtml(route.name || 'Unknown Route');
+    const typeEmoji = route.type === 'tram' ? '🚊' : '🚌';
+    const safeType = route.type === 'tram' ? 'Tram' : 'Bus';
+    const safeRoute = escapeHtml(route.route || '');
+    const safeStart = escapeHtml(route.start || '');
+    const safeEnd = escapeHtml(route.end || '');
+
+    let html = `
+        <div style="line-height: 1.42; color: #2c3e50; font-size: 0.85rem;">
+            <div style="font-weight: 700; color: #1a2332; font-size: 0.95rem; margin-bottom: 0.25rem;">
+                ${typeEmoji} Route ${safeNumber}: ${safeName}
+            </div>
+            <div style="display: flex; gap: 0.3rem; flex-wrap: wrap; margin-bottom: 0.3rem;">
+                <span style="background: rgba(184, 134, 11, 0.12); color: #7a5a05; padding: 0.1rem 0.4rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600;">${safeType}</span>
+                ${route.type === 'circular' ? '<span style="background: #e3f2fd; color: #1976d2; padding: 0.1rem 0.4rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600;">Circular</span>' : ''}
+            </div>
+    `;
+
+    if (safeRoute) {
+        html += `<div style="margin-bottom: 0.35rem; color: #394b5a; font-size: 0.82rem; line-height: 1.35;"><strong>Route:</strong> ${safeRoute}</div>`;
+    }
+
+    const infoRows = [];
+    if (safeStart && safeEnd) infoRows.push(`<div><strong>From:</strong> ${safeStart} <strong>To:</strong> ${safeEnd}</div>`);
+    if (route.key_stops && Array.isArray(route.key_stops) && route.key_stops.length > 0) {
+        infoRows.push(`<div><strong>Key Stops:</strong> ${escapeHtml(route.key_stops.join(' → '))}</div>`);
+    }
+    if (route.operating_hours) infoRows.push(`<div><strong>Operating Hours:</strong> ${escapeHtml(route.operating_hours)}</div>`);
+    if (route.frequency) infoRows.push(`<div><strong>Frequency:</strong> ${escapeHtml(route.frequency)}</div>`);
+
+    if (infoRows.length > 0) {
+        html += `
+            <div style="padding-top: 0.3rem; border-top: 1px solid #e3e8ee; color: #394b5a; display: grid; gap: 0.1rem; margin-bottom: 0.3rem; font-size: 0.82rem;">
+                ${infoRows.join('')}
+            </div>
+        `;
+    }
+
+    if (route.schedule_url) {
+        const safeScheduleUrl = escapeHtml(route.schedule_url);
+        html += `
+            <div style="margin-top: 0.2rem; margin-bottom: 0.2rem; font-size: 0.8rem;">
+                <strong>Official timetable:</strong> <a href="${safeScheduleUrl}" target="_blank" rel="noopener noreferrer">${safeScheduleUrl}</a>
+            </div>
+        `;
+    }
+
+    const mapEmbedUrl = buildRouteMapEmbedUrl(route);
+    if (mapEmbedUrl) {
+        html += `
+            <div style="margin-top: 0.45rem;">
+                <div style="font-size: 0.8rem; font-weight: 600; color: #314255; margin-bottom: 0.25rem;">Live map</div>
+                <div style="border: 1px solid #d6dde5; border-radius: 10px; overflow: hidden; background: #fff;">
+                    <iframe
+                        src="${mapEmbedUrl}"
+                        title="Live map for route ${safeNumber}"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        style="width: 100%; height: 220px; border: 0;"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+            </div>
+        `;
+    }
+
+    html += `<div style="margin-top: 0.2rem; color: #5f6f7f; font-size: 0.76rem;">Ask me for directions to specific destinations using this route!</div></div>`;
+
+    return html;
+}
+
+function buildRouteMapEmbedUrl(route) {
+    const start = route?.start?.trim();
+    const end = route?.end?.trim();
+
+    if (!start && !end) return '';
+
+    const normalizePlace = (place) => `${place}, Iasi, Romania`;
+    const encodedStart = start ? encodeURIComponent(normalizePlace(start)) : '';
+    const encodedEnd = end ? encodeURIComponent(normalizePlace(end)) : '';
+
+    if (encodedStart && encodedEnd) {
+        return `https://maps.google.com/maps?saddr=${encodedStart}&daddr=${encodedEnd}&output=embed`;
+    }
+
+    const singlePoint = encodedStart || encodedEnd;
+    return `https://maps.google.com/maps?q=${singlePoint}&output=embed`;
+}
+
+function buildExhibitionInfoMessage(exhibition) {
+    const safeTitle = escapeHtml(exhibition.title || 'Unknown Exhibition');
+    const safeMuseum = escapeHtml(exhibition.museum || '');
+    const safeCategory = escapeHtml(formatType(exhibition.category || 'general'));
+    const safeStatus = escapeHtml(formatType(exhibition.status || 'current'));
+    const safeDescription = escapeHtml(exhibition.short_description || 'No description available.');
+    const safeLocation = escapeHtml(exhibition.location || 'Palatul Culturii, Iasi');
+    const safeSource = escapeHtml(exhibition.source_url || '');
+    const period = `${formatDate(exhibition.start_date)} - ${formatDate(exhibition.end_date)}`;
+
+    let html = `
+        <div style="line-height: 1.42; color: #2c3e50; font-size: 0.85rem;">
+            <div style="font-weight: 700; color: #1a2332; font-size: 0.95rem; margin-bottom: 0.25rem;">
+                🎨 ${safeTitle}
+            </div>
+            <div style="display: flex; gap: 0.3rem; flex-wrap: wrap; margin-bottom: 0.3rem;">
+                <span style="background: rgba(184, 134, 11, 0.12); color: #7a5a05; padding: 0.1rem 0.4rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600;">${safeCategory}</span>
+                <span style="background: #eef1f5; color: #46576b; padding: 0.1rem 0.4rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600;">${safeStatus}</span>
+                <span style="background: #f4f8ef; color: #44632d; padding: 0.1rem 0.4rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600;">${escapeHtml(period)}</span>
+            </div>
+            <div style="margin-bottom: 0.35rem; color: #394b5a; font-size: 0.82rem; line-height: 1.35;">${safeDescription}</div>
+            <div style="padding-top: 0.3rem; border-top: 1px solid #e3e8ee; color: #394b5a; display: grid; gap: 0.1rem; margin-bottom: 0.35rem; font-size: 0.82rem;">
+                <div><strong>Museum:</strong> ${safeMuseum}</div>
+                <div><strong>Location:</strong> ${safeLocation}</div>
+            </div>
+    `;
+
+    if (safeSource) {
+        html += `
+            <div style="margin-top: 0.2rem; margin-bottom: 0.2rem; font-size: 0.8rem;">
+                <strong>Official source:</strong> <a href="${safeSource}" target="_blank" rel="noopener noreferrer">${safeSource}</a>
+            </div>
+        `;
+    }
+
+    html += `<div style="margin-top: 0.2rem; color: #5f6f7f; font-size: 0.76rem;">Ask me what to visit first based on your interests and available time.</div></div>`;
+    return html;
+}
+
+function formatDate(dateValue) {
+    if (!dateValue) return 'N/A';
+    const date = new Date(dateValue);
+    if (Number.isNaN(date.getTime())) return dateValue;
+    return date.toLocaleDateString('ro-RO', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+    });
 }
 
 function addMessage(text, role, isHtml = false) {

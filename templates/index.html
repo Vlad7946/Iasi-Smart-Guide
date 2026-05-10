@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Palace of Culture - Virtual Guide - Iași</title>
+    <title>Iași Smart Guide</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 <script type="module">
@@ -46,26 +46,48 @@
 
     <!-- TRANSPORT GUIDE VIEW -->
     <div class="app-view hidden" id="transportGuideView">
-        <main class="app-container gradient-background">
+        <main class="app-container gradient-background" data-sidebar-state="closed">
             <banner-element
                     title="Public Transportation"
                     subtitle="Iași Transport Routes & Schedules">
+                <toggle-menu-button></toggle-menu-button>
+                <reload-button></reload-button>
+                <info-button></info-button>
                 <back-to-menu-button></back-to-menu-button>
             </banner-element>
-            <transport-guide></transport-guide>
+            <transport-sidebar-element data-state="closed">
+                <close-sidebar-button></close-sidebar-button>
+                <transport-sidebar-search></transport-sidebar-search>
+                <transport-sidebar-filter></transport-sidebar-filter>
+            </transport-sidebar-element>
+            <transport-guide>
+                <chat-input></chat-input>
+                <default-message></default-message>
+            </transport-guide>
         </main>
         <div class="background"></div>
     </div>
 
     <!-- EXHIBITIONS GUIDE VIEW -->
     <div class="app-view hidden" id="exhibitionsGuideView">
-        <main class="app-container gradient-background">
+        <main class="app-container gradient-background" data-sidebar-state="closed">
             <banner-element
                     title="Temporary Exhibitions"
                     subtitle="Current & Upcoming Events">
+                <toggle-menu-button></toggle-menu-button>
+                <reload-button></reload-button>
+                <info-button></info-button>
                 <back-to-menu-button></back-to-menu-button>
             </banner-element>
-            <exhibitions-guide></exhibitions-guide>
+            <exhibitions-sidebar-element data-state="closed">
+                <close-sidebar-button></close-sidebar-button>
+                <exhibitions-sidebar-search></exhibitions-sidebar-search>
+                <exhibitions-sidebar-filter></exhibitions-sidebar-filter>
+            </exhibitions-sidebar-element>
+            <exhibitions-guide>
+                <chat-input></chat-input>
+                <default-message></default-message>
+            </exhibitions-guide>
         </main>
         <div class="background"></div>
     </div>
@@ -139,6 +161,66 @@
         </span>
     </template>
 
+    <!-- TRANSPORT SIDEBAR TEMPLATES -->
+    <template id="transport-sidebar-template">
+        <div class="search-filter-slot">
+            <h2 class="sidebar-title">Explore Routes</h2>
+        </div>
+        <div class="routes-slot" id="routesList"></div>
+    </template>
+
+    <template id="transport-sidebar-search-template">
+        <input
+                type="text"
+                id="routeSearch"
+                placeholder="Find a route..."
+                class="search-input"
+        />
+    </template>
+
+    <template id="transport-sidebar-filter-template">
+        <span class="filter-tab-slot">
+            <button class="filter-tab active" data-filter="all">All Routes</button>
+            <button class="filter-tab" data-filter="tram">Tram Routes</button>
+            <button class="filter-tab" data-filter="bus">Bus Routes</button>
+        </span>
+    </template>
+
+    <template id="exhibitions-sidebar-template">
+        <div class="search-filter-slot">
+            <h2 class="sidebar-title">Explore Exhibitions</h2>
+        </div>
+        <div class="exhibitions-slot" id="exhibitionsList"></div>
+    </template>
+
+    <template id="exhibitions-sidebar-search-template">
+        <input
+                type="text"
+                id="exhibitionSearch"
+                placeholder="Find an exhibition..."
+                class="search-input"
+        />
+    </template>
+
+    <template id="exhibitions-sidebar-filter-template">
+        <span class="filter-tab-slot">
+            <button class="filter-tab active" data-filter="all">All Exhibitions</button>
+            <button class="filter-tab" data-filter="current">Current</button>
+            <button class="filter-tab" data-filter="future">Future</button>
+            <button class="filter-tab" data-filter="past">Past</button>
+        </span>
+    </template>
+
+    <template id="route-item-template">
+        <div class="route-item">
+            <div class="route-number"></div>
+            <div class="route-content">
+                <div class="route-name"></div>
+                <div class="route-type"></div>
+            </div>
+        </div>
+    </template>
+
     <template id="room-item-template">
         <div class="room-item">
             <div class="room-content">
@@ -149,8 +231,30 @@
         </div>
     </template>
 
+    <template id="exhibition-item-template">
+        <div class="exhibition-item">
+            <div class="exhibition-content">
+                <div class="exhibition-title"></div>
+                <div class="exhibition-museum"></div>
+                <div class="exhibition-meta"></div>
+            </div>
+        </div>
+    </template>
+
     <template id="chat-template">
             <div class="chat-messages" id="chatMessages">
+                <div class="messages-slot"></div>
+            </div>
+    </template>
+
+    <template id="transport-chat-template">
+            <div class="chat-messages" id="transportChatMessages">
+                <div class="messages-slot"></div>
+            </div>
+    </template>
+
+    <template id="exhibitions-chat-template">
+            <div class="chat-messages" id="exhibitionsChatMessages">
                 <div class="messages-slot"></div>
             </div>
     </template>
@@ -163,6 +267,49 @@
                             type="text"
                             id="messageInput"
                             placeholder="Ask me anything about the palace..."
+                            autocomplete="off"
+                            maxlength="500"
+                            class="message-input"
+                    />
+                    <button type="button" class="btn-voice" id="voiceButton" title="Voice input" aria-label="Voice input">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button type="submit" class="btn-send" id="sendButton">
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </template>
+
+    <template id="transport-chat-input-template">
+        <div class="input-section">
+            <form id="chatForm" >
+                <div class="input-box">
+                    <input
+                            type="text"
+                            id="messageInput"
+                            placeholder="Ask me about routes, fares, or schedules..."
+                            autocomplete="off"
+                            maxlength="500"
+                            class="message-input"
+                    />
+                    <button type="submit" class="btn-send" id="sendButton">
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </template>
+
+    <template id="exhibitions-chat-input-template">
+        <div class="input-section">
+            <form id="chatForm" >
+                <div class="input-box">
+                    <input
+                            type="text"
+                            id="messageInput"
+                            placeholder="Ask me about past, current or future exhibitions..."
                             autocomplete="off"
                             maxlength="500"
                             class="message-input"
@@ -182,6 +329,30 @@
                 <p>I'm your personal guide to the Palace of Culture. Select a room from the sidebar to explore, or ask me anything about the palace—from Moldavian culture to architecture, food recommendations, and accessibility information.</p>
                 <div class="welcome-tips">
                     <p><strong>Getting Started:</strong> Click any room in the sidebar, or type your question below.</p>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="transport-default-message-template">
+        <div class="message assistant-message">
+            <div class="message-content">
+                <p class="message-title">Welcome to Transport Guide</p>
+                <p>I'm your personal transportation expert for Iași. Ask me about specific routes, bus and tram schedules, fares, how to reach major destinations, or any questions about public transportation in our city.</p>
+                <div class="welcome-tips">
+                    <p><strong>Getting Started:</strong> Ask me about routes to the airport, specific bus or tram lines, or type your transportation question below.</p>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="exhibitions-default-message-template">
+        <div class="message assistant-message">
+            <div class="message-content">
+                <p class="message-title">Welcome to Temporary Exhibitions Guide</p>
+                <p>Discover past, current and upcoming exhibitions at Palatul Culturii. Select an exhibition from the sidebar for details, then ask for recommendations based on your interests.</p>
+                <div class="welcome-tips">
+                    <p><strong>Getting Started:</strong> Use filters like Current/Future/Past or Art/History/Science, then click any exhibition card.</p>
                 </div>
             </div>
         </div>
