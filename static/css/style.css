@@ -717,6 +717,47 @@ default-message{
     transition: all 0.2s ease;
     flex-shrink: 0;
 }
+.btn-voice {
+    width: 44px;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.14);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-lg);
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+.btn-voice:hover {
+    background: rgba(255, 255, 255, 0.22);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+.btn-voice:active {
+    transform: translateY(0);
+}
+.btn-voice.is-listening {
+    background: #d94f45;
+    border-color: #f2c2bd;
+    box-shadow: 0 0 0 4px rgba(217, 79, 69, 0.18);
+}
+.btn-voice.is-transcribing {
+    background: #596579;
+    border-color: rgba(255, 255, 255, 0.45);
+}
+.btn-voice.is-transcribing i {
+    animation: voicePulse 1s ease-in-out infinite;
+}
+.btn-voice:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
 .btn-send:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-md);
@@ -820,6 +861,18 @@ default-message{
         opacity: 1;
     }
 }
+
+@keyframes voicePulse {
+    0%, 100% {
+        opacity: 0.5;
+        transform: scale(0.92);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
 
 @keyframes slideDown {
     from {

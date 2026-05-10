@@ -7,6 +7,8 @@ from flask import Flask, render_template, request, jsonify
 from openai import OpenAI
 import json
 import os
+import shutil
+import tempfile
 from dotenv import load_dotenv
 from datetime import datetime
 
@@ -18,13 +20,14 @@ app.config['JSON_SORT_KEYS'] = False
 
 # Initialize DeepSeek client (using OpenAI-compatible API)
 client = OpenAI(
-    api_key=os.getenv('DEEPSEEK_API_KEY'),
-    base_url="https://api.deepseek.com"
 )
 
 # Global conversation history (in-memory for MVP. Use Redis/DB for production)
 conversation_history = []
 MAX_HISTORY = 20  # Keep last 20 messages for context
+#Speech recognition model
+whisper_model = None
+WHISPER_MODEL_NAME = os.getenv('WHISPER_MODEL', 'base.en')
 
 # Load palace knowledge base - reload on each request to get latest changes
 def load_palace_data():
@@ -157,6 +160,30 @@ def clean_response(text):
     
     return result
 
+
+def get_whisper_model():
+    """
+    Lazily load the local open-source Whisper model.
+    Default model is base.en, a small English-only model suitable for short questions.
+    """
+    global whisper_model
+
+    if whisper_model is not None:
+        return whisper_model
+
+    if not shutil.which('ffmpeg'):
+        raise RuntimeError('ffmpeg is required for Whisper audio decoding. Install it and restart the app.')
+
+    try:
+        import whisper
+    except ImportError as exc:
+        raise RuntimeError('openai-whisper is not installed. Run: pip install -r requirements.txt') from exc
+
+    whisper_model = whisper.load_model(WHISPER_MODEL_NAME)
+    return whisper_model
+
+
+
 def get_deepseek_response(user_message):
     """
     Send message to DeepSeek with conversation history
@@ -260,6 +287,55 @@ def chat():
             'response': 'An unexpected error occurred. Please try again.',
             'success': False
         }), 500
+
+
+@app.route('/transcribe', methods=['POST'])
+def transcribe_audio():
+    """
+    Transcribe recorded browser audio with local open-source Whisper.
+    """
+    audio_file = request.files.get('audio')
+
+    if not audio_file:
+        return jsonify({
+            'error': 'Missing audio',
+            'transcript': ''
+        }), 400
+
+    suffix = '.webm'
+    if audio_file.filename and '.' in audio_file.filename:
+        suffix = '.' + audio_file.filename.rsplit('.', 1)[1].lower()
+
+    temp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as temp_audio:
+            audio_file.save(temp_audio.name)
+            temp_path = temp_audio.name
+
+        model = get_whisper_model()
+        result = model.transcribe(
+            temp_path,
+            language='en',
+            fp16=False
+        )
+        transcript = (result.get('text') or '').strip()
+
+        return jsonify({
+            'transcript': transcript,
+            'model': WHISPER_MODEL_NAME
+        })
+
+    except Exception as e:
+        print(f"Whisper transcription error: {str(e)}")
+        return jsonify({
+            'error': str(e),
+            'transcript': ''
+        }), 500
+
+    finally:
+        if temp_path and os.path.exists(temp_path):
+            os.remove(temp_path)
+
 
 
 @app.route('/reset', methods=['POST'])
