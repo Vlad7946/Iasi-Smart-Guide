@@ -96,7 +96,7 @@ export class ChatInput extends HTMLElement {
             browserSpeechBuffer = "";
             const rec = new SpeechRecognitionCtor();
             speechRecognition = rec;
-            rec.lang = "ro-RO";
+            rec.lang = "en-US";
             rec.continuous = true;
             rec.interimResults = false;
             rec.onresult = (ev) => {
