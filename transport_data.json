@@ -1,0 +1,711 @@
+{
+  "transport_info": {
+    "name": "Public Transportation Iași",
+    "official_name": "CTP Iași",
+    "description": "CTP Iași transport routes are currently being updated. Choose a route for complete information.",
+    "company": "Compania de Transport Public Iași",
+    "phone": "0 800 110 427",
+    "website": "www.sctpiasi.ro",
+    "operational_hours": "Schedules in progress of update. Use official timetable pages for exact departures.",
+    "contact_email": "contact@ctpiasi.ro",
+    "fare_info": {
+      "single_ticket": "4.00 lei",
+      "10_tickets": "N/A",
+      "monthly_pass": "130.00 lei",
+      "student_pass": "Free (eligible students)",
+      "pensioner_pass": "N/A"
+    },
+    "official_route_links": {
+      "tram_example": "https://www.sctpiasi.ro/trasee/86/tramvaiul-1",
+      "bus_example": "https://www.sctpiasi.ro/trasee/45/autobuzul-23",
+      "microbus_example": "https://www.sctpiasi.ro/trasee/43/microbuzul-18"
+    }
+  },
+  "fare_catalog": {
+    "full_fare": {
+      "tickets": [
+        "Urban ticket, 1 ride, 120 minutes: 4.00 lei",
+        "Urban ticket, 2 rides, 2 x 120 minutes: 8.00 lei"
+      ],
+      "passes": [
+        "Urban single-user pass, 30 days: 130.00 lei",
+        "Urban single-user pass, 7 days: 35.00 lei",
+        "Urban single-user pass, 1 day: 13.00 lei",
+        "Urban bearer pass, 30 days: 250.00 lei",
+        "Urban tourist pass, 3 days: 30.00 lei",
+        "Urban single-user pass, 6 months: 650.00 lei",
+        "Urban single-user pass, 12 months: 1300.00 lei"
+      ]
+    },
+    "discounted_fares": {
+      "students": [
+        "Urban student pass, 30 days: free",
+        "Urban pass for orphan students or students from placement centers, 30 days: free"
+      ],
+      "education_staff": [
+        "Urban single-user pass, 30 days (50% reduced): 65.00 lei"
+      ],
+      "blood_donors": [
+        "Urban single-user pass, 30 days: 65.00 lei",
+        "Urban single-user pass, 1 day: free"
+      ]
+    },
+    "special_fare": "Penalty fare for passengers without a valid travel pass: 99.00 lei"
+  },
+  "tram_lines": [
+    {
+      "id": "tram-1",
+      "number": "1*",
+      "name": "Tram 1",
+      "route": "Tg. Cucu - Podu Ros - Tatarasi - Tg. Cucu",
+      "start": "Tg. Cucu",
+      "end": "Tg. Cucu",
+      "type": "circular",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/86/tramvaiul-1"
+    },
+    {
+      "id": "tram-3",
+      "number": "3",
+      "name": "Tram 3",
+      "route": "Gara - Târgu Cucu - Tătărași - Dancu",
+      "start": "Gara",
+      "end": "Dancu",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/3/tramvaiul-3"
+    },
+    {
+      "id": "tram-5",
+      "number": "5",
+      "name": "Tram 5",
+      "route": "Dacia - Gara Internaţională - Ţuţora",
+      "start": "Dacia",
+      "end": "Ţuţora",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/21/tramvaiul-5"
+    },
+    {
+      "id": "tram-6",
+      "number": "6",
+      "name": "Tram 6",
+      "route": "Dacia - Gara - Arcu - Târgu Cucu",
+      "start": "Dacia",
+      "end": "Târgu Cucu",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/19/tramvaiul-6"
+    },
+    {
+      "id": "tram-7",
+      "number": "7",
+      "name": "Tram 7",
+      "route": "Canta - Podu Roş - Ţuţora",
+      "start": "Canta",
+      "end": "Ţuţora",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/14/tramvaiul-7"
+    },
+    {
+      "id": "tram-8",
+      "number": "8",
+      "name": "Tram 8",
+      "route": "Copou - Tudor Vladimirescu - Ţuţora",
+      "start": "Copou",
+      "end": "Ţuţora",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/13/tramvaiul-8"
+    },
+    {
+      "id": "tram-9",
+      "number": "9",
+      "name": "Tram 9",
+      "route": "Copou - Podu Roş - Tehnopolis",
+      "start": "Copou",
+      "end": "Tehnopolis",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/23/tramvaiul-9"
+    },
+    {
+      "id": "tram-11",
+      "number": "11",
+      "name": "Tram 11",
+      "route": "Dacia - Gara Internaţională - Tătăraşi Nord",
+      "start": "Dacia",
+      "end": "Tătăraşi Nord",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/18/tramvaiul-11"
+    },
+    {
+      "id": "tram-13",
+      "number": "13",
+      "name": "Tram 13",
+      "route": "Copou - Tătăraşi - Podu Roş - Copou",
+      "start": "Copou",
+      "end": "Copou",
+      "type": "circular",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/1/tramvaiul-13"
+    }
+  ],
+  "bus_lines": [
+    {
+      "id": "bus-18",
+      "number": "18",
+      "name": "Bus 18",
+      "route": "Tătăraşi Sud - Cartier Aviaţiei - Tătăraşi Sud",
+      "start": "Tătăraşi Sud",
+      "end": "Tătăraşi Sud",
+      "type": "circular",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/43/microbuzul-18"
+    },
+    {
+      "id": "bus-19",
+      "number": "19",
+      "name": "Bus 19",
+      "route": "Canta - Podu Roş - Poitiers - C.U.G. I",
+      "start": "Canta",
+      "end": "C.U.G. I",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/5/autobuzul-19"
+    },
+    {
+      "id": "bus-20",
+      "number": "20",
+      "name": "Bus 20",
+      "route": "Tătăraşi Sud - Târgu Cucu - Păcurari - Mall Moldova - METRO",
+      "start": "Tătăraşi Sud",
+      "end": "METRO",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/16/autobuzul-20"
+    },
+    {
+      "id": "bus-23",
+      "number": "23",
+      "name": "Bus 23",
+      "route": "Podu Roş - Tudor Neculai - Complex Sun City - Primăria Miroslava",
+      "start": "Podu Roş",
+      "end": "Primăria Miroslava",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/45/autobuzul-23"
+    },
+    {
+      "id": "bus-23b",
+      "number": "23b",
+      "name": "Bus 23b",
+      "route": "Podu Ros (4) - Sun City - Miroslava - Cornesti - Proselnici",
+      "start": "Podu Ros (4)",
+      "end": "Proselnici",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/73/autobuzul-23b"
+    },
+    {
+      "id": "bus-27",
+      "number": "27",
+      "name": "Bus 27",
+      "route": "Tătăraşi Nord - Baza 3 - Poitiers - Blocuri Ciurea",
+      "start": "Tătăraşi Nord",
+      "end": "Blocuri Ciurea",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/25/autobuzul-27"
+    },
+    {
+      "id": "bus-28",
+      "number": "28",
+      "name": "Bus 28",
+      "route": "Triumf - Podu Roş - Mircea cel Bătrân - Dacia",
+      "start": "Triumf",
+      "end": "Dacia",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/10/autobuzul-28"
+    },
+    {
+      "id": "bus-29",
+      "number": "29",
+      "name": "Bus 29",
+      "route": "Podu Roş - Baza 3 - Tomeşti",
+      "start": "Podu Roş",
+      "end": "Tomeşti",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/26/autobuzul-29"
+    },
+    {
+      "id": "bus-30",
+      "number": "30",
+      "name": "Bus 30",
+      "route": "Canta - Gara Internaţională - Bucium",
+      "start": "Canta",
+      "end": "Bucium",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/4/autobuzul-30"
+    },
+    {
+      "id": "bus-30b",
+      "number": "30b",
+      "name": "Bus 30b",
+      "route": "Mall Moldova - Canta - Gara Internaţională - Bucium",
+      "start": "Mall Moldova",
+      "end": "Bucium",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/9/autobuzul-30b"
+    },
+    {
+      "id": "bus-36",
+      "number": "36",
+      "name": "Bus 36",
+      "route": "Dacia - Gara - Copou - Breazu",
+      "start": "Dacia",
+      "end": "Breazu",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/42/autobuzul-36"
+    },
+    {
+      "id": "bus-41",
+      "number": "41",
+      "name": "Bus 41",
+      "route": "Piaţa Independenţei - Podu Roş - Blocuri Ciurea",
+      "start": "Piaţa Independenţei",
+      "end": "Blocuri Ciurea",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "http://sctpiasi.ro/trasee/12/autobuzul-41"
+    },
+    {
+      "id": "bus-42",
+      "number": "42",
+      "name": "Bus 42",
+      "route": "Copou - Tudor Vladimirescu - Poitiers - C.U.G. I",
+      "start": "Copou",
+      "end": "C.U.G. I",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/6/autobuzul-42"
+    },
+    {
+      "id": "bus-43",
+      "number": "43",
+      "name": "Bus 43",
+      "route": "Păcurari - Tudor Vladimirescu - Poitiers - C.U.G. I",
+      "start": "Păcurari",
+      "end": "C.U.G. I",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/2/autobuzul-43"
+    },
+    {
+      "id": "bus-43c",
+      "number": "43c",
+      "name": "Bus 43c",
+      "route": "Mall Moldova - Păcurari - Tudor Vladimirescu - Poitiers - C.U.G. I",
+      "start": "Mall Moldova",
+      "end": "C.U.G. I",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/17/autobuzul-43c"
+    },
+    {
+      "id": "bus-44",
+      "number": "44",
+      "name": "Bus 44",
+      "route": "Dacia - Mircea cel Bătrân - Frumoasa - Blocuri Ciurea",
+      "start": "Dacia",
+      "end": "Blocuri Ciurea",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/27/autobuzul-44"
+    },
+    {
+      "id": "bus-46",
+      "number": "46",
+      "name": "Bus 46",
+      "route": "Păcurari - Tudor Vladimirescu - Bucium",
+      "start": "Păcurari",
+      "end": "Bucium",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/8/autobuzul-46"
+    },
+    {
+      "id": "bus-47",
+      "number": "47",
+      "name": "Bus 47",
+      "route": "Dacia - Mircea cel Bătrân - Podu Roş - Tudor Vladimirescu - Tătăraşi Sud",
+      "start": "Dacia",
+      "end": "Tătăraşi Sud",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/28/autobuzul-47"
+    },
+    {
+      "id": "bus-48",
+      "number": "48",
+      "name": "Bus 48",
+      "route": "Târgu Cucu - Podu de Fier - Complex Ciric",
+      "start": "Târgu Cucu",
+      "end": "Complex Ciric",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/37/autobuzul-48"
+    },
+    {
+      "id": "bus-50",
+      "number": "50",
+      "name": "Bus 50",
+      "route": "Gara - Centru - Târgu Cucu - Aeroport",
+      "start": "Gara",
+      "end": "Aeroport",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/20/autobuzul-50"
+    },
+    {
+      "id": "bus-52",
+      "number": "52",
+      "name": "Bus 52",
+      "route": "Piaţa Alexandru cel Bun - Pasaj Octav Bancilă - Copou",
+      "start": "Piaţa Alexandru cel Bun",
+      "end": "Copou",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/22/autobuzul-52"
+    },
+    {
+      "id": "bus-53",
+      "number": "53",
+      "name": "Bus 53",
+      "route": "Blocuri Şorogari - Târgu Cucu",
+      "start": "Blocuri Şorogari",
+      "end": "Târgu Cucu",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/44/microbuzul-53"
+    },
+    {
+      "id": "bus-54",
+      "number": "54",
+      "name": "Bus 54",
+      "route": "Târgu Cucu - Sărărie - C. A. Rosetti",
+      "start": "Târgu Cucu",
+      "end": "C. A. Rosetti",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/46/microbuzul-54"
+    },
+    {
+      "id": "bus-101",
+      "number": "101",
+      "name": "Bus 101",
+      "route": "Tg. Cucu - Complex Roua Residence - Str. Ionesti - Dorobant",
+      "start": "Tg. Cucu",
+      "end": "Dorobant",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/47/autobuzul-101"
+    },
+    {
+      "id": "bus-102",
+      "number": "102",
+      "name": "Bus 102",
+      "route": "Tg. Cucu - Complex Roua Residence - Rond Aroneanu",
+      "start": "Tg. Cucu",
+      "end": "Rond Aroneanu",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/48/autobuzul-102"
+    },
+    {
+      "id": "bus-103",
+      "number": "103",
+      "name": "Bus 103",
+      "route": "Tg. Cucu - Complex Roua Residence - Sorogari",
+      "start": "Tg. Cucu",
+      "end": "Sorogari",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/55/autobuzul-103"
+    },
+    {
+      "id": "bus-104",
+      "number": "104",
+      "name": "Bus 104",
+      "route": "Primaria Aroneanu - Rediu Aldei",
+      "start": "Primaria Aroneanu",
+      "end": "Rediu Aldei",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/49/microbuzul-104"
+    },
+    {
+      "id": "bus-202",
+      "number": "202",
+      "name": "Bus 202",
+      "route": "Podu Roș (2) - Paun",
+      "start": "Podu Roș (2)",
+      "end": "Paun",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/50/autobuzul-202"
+    },
+    {
+      "id": "bus-203",
+      "number": "203",
+      "name": "Bus 203",
+      "route": "Podu Ros (2) - Visan",
+      "start": "Podu Ros (2)",
+      "end": "Visan",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/58/autobuzul-203"
+    },
+    {
+      "id": "bus-301",
+      "number": "301",
+      "name": "Bus 301",
+      "route": "C.U.G. I - Dumbrava",
+      "start": "C.U.G. I",
+      "end": "Dumbrava",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/60/autobuzul-301"
+    },
+    {
+      "id": "bus-401",
+      "number": "401",
+      "name": "Bus 401",
+      "route": "Tătărași Sud - Rond Dancu - Primaria Holboca - Rusenii Vechi - Rusenii Noi",
+      "start": "Tătărași Sud",
+      "end": "Rusenii Noi",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/51/autobuzul-401"
+    },
+    {
+      "id": "bus-501",
+      "number": "501",
+      "name": "Bus 501",
+      "route": "Podu Ros (4) - Sun City - Miroslava - Vorovesti",
+      "start": "Podu Ros (4)",
+      "end": "Vorovesti",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/52/autobuzul-501"
+    },
+    {
+      "id": "bus-501b",
+      "number": "501b",
+      "name": "Bus 501b",
+      "route": "Podu Ros (4) - Sun City - Miroslava - Vorovesti - Ferma Liliac",
+      "start": "Podu Ros (4)",
+      "end": "Ferma Liliac",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/76/autobuzul-501b"
+    },
+    {
+      "id": "bus-502",
+      "number": "502",
+      "name": "Bus 502",
+      "route": "C.U.G. I - Tehnopolis - Horpaz - Ciurbesti",
+      "start": "C.U.G. I",
+      "end": "Ciurbesti",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/63/autobuzul-502"
+    },
+    {
+      "id": "bus-503",
+      "number": "503",
+      "name": "Bus 503",
+      "route": "C.U.G. I - Valea Adanca",
+      "start": "C.U.G. I",
+      "end": "Valea Adanca",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/53/autobuzul-503"
+    },
+    {
+      "id": "bus-503b",
+      "number": "503b",
+      "name": "Bus 503b",
+      "route": "C.U.G. I - Valea Adanca - Miroslava",
+      "start": "C.U.G. I",
+      "end": "Miroslava",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/79/autobuzul-503b"
+    },
+    {
+      "id": "bus-601",
+      "number": "601",
+      "name": "Bus 601",
+      "route": "Tg. Cucu - Popricani",
+      "start": "Tg. Cucu",
+      "end": "Popricani",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/54/autobuzul-601"
+    },
+    {
+      "id": "bus-701",
+      "number": "701",
+      "name": "Bus 701",
+      "route": "Copou - Breazu - Horlesti",
+      "start": "Copou",
+      "end": "Horlesti",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/64/autobuzul-701"
+    },
+    {
+      "id": "bus-702",
+      "number": "702",
+      "name": "Bus 702",
+      "route": "Păcurari - Breazu - Copou",
+      "start": "Păcurari",
+      "end": "Copou",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/65/autobuzul-702"
+    },
+    {
+      "id": "bus-801",
+      "number": "801",
+      "name": "Bus 801",
+      "route": "Rond Țuțora - Tomesti - Goruni",
+      "start": "Rond Țuțora",
+      "end": "Goruni",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/66/autobuzul-801"
+    },
+    {
+      "id": "bus-802",
+      "number": "802",
+      "name": "Bus 802",
+      "route": "Rond Țuțora - Tomești - Chicerea",
+      "start": "Rond Țuțora",
+      "end": "Chicerea",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/67/autobuzul-802"
+    },
+    {
+      "id": "bus-802b",
+      "number": "802b",
+      "name": "Bus 802b",
+      "route": "Țuțora - Tomești - Goruni - Chicerea",
+      "start": "Țuțora",
+      "end": "Chicerea",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/68/autobuzul-802b"
+    },
+    {
+      "id": "bus-901",
+      "number": "901",
+      "name": "Bus 901",
+      "route": "Str. Bacinschi - Canta - Prim. Valea Lupului",
+      "start": "Str. Bacinschi",
+      "end": "Prim. Valea Lupului",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/72/autobuzul-901"
+    },
+    {
+      "id": "bus-902",
+      "number": "902",
+      "name": "Bus 902",
+      "route": "Canta - OMV Pacurari - Valea Lupului",
+      "start": "Canta",
+      "end": "Valea Lupului",
+      "operating_hours": "5:00 - 22:00",
+      "frequency": "30 minutes",
+      "schedule_url": "https://www.sctpiasi.ro/trasee/71/microbuzul-902"
+    }
+  ],
+  "major_stations": [
+    {
+      "name": "Gara",
+      "type": "train_station",
+      "description": "Main train station",
+      "accessible": true
+    },
+    {
+      "name": "Gara Internațională",
+      "type": "bus_station",
+      "description": "Major intercity and regional stop",
+      "accessible": true
+    },
+    {
+      "name": "Piața Unirii",
+      "type": "central_hub",
+      "description": "Central transport hub in city center",
+      "accessible": true
+    },
+    {
+      "name": "Târgu Cucu",
+      "type": "major_stop",
+      "description": "Main transfer point in the historic area",
+      "accessible": true
+    },
+    {
+      "name": "Podu Roș",
+      "type": "major_stop",
+      "description": "Key transfer zone for tram and bus lines",
+      "accessible": true
+    }
+  ],
+  "travel_tips": [
+    "CTP Iași route schedules are currently in progress of update.",
+    "Use official timetable pages for exact departure times.",
+    "Urban ticket 1 ride, 120 minutes: 4.00 lei.",
+    "Urban ticket 2 rides, 2 x 120 minutes: 8.00 lei.",
+    "Urban single-user pass 30 days: 130.00 lei.",
+    "Urban single-user pass 7 days: 35.00 lei.",
+    "Penalty fare without valid ticket: 99.00 lei.",
+    "Most lines can be found by route number in this assistant.",
+    "For the newest service changes, call 0 800 110 427.",
+    "Keep location names in Romanian when planning transfers."
+  ],
+  "key_locations": {
+    "airport": {
+      "name": "Aeroport",
+      "access": "Bus 50",
+      "duration": "Depends on traffic and timetable update"
+    },
+    "mall_moldova": {
+      "name": "Mall Moldova",
+      "access": "Bus 20, Bus 30b, Bus 43c",
+      "duration": "Depends on route direction and traffic"
+    },
+    "copou": {
+      "name": "Copou",
+      "access": "Tram 8, Tram 9, Tram 13, Bus 36, Bus 42, Bus 52",
+      "duration": "Depends on boarding point"
+    },
+    "tehnopolis": {
+      "name": "Tehnopolis",
+      "access": "Tram 9, Bus 502",
+      "duration": "Depends on timetable update"
+    }
+  }
+}

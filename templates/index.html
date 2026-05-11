@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iași Smart Guide</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script type="module">
+    console.log("MODULE INLINE WORKS");
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=TASA+Orbiter:wght@400..800&display=swap" rel="stylesheet">
+
+</head>
+<body>
+    <!-- MAIN MENU VIEW -->
+    <div class="app-view" id="mainMenuView">
+        <main-menu></main-menu>
+    </div>
+
+    <!-- PALACE GUIDE VIEW -->
+    <div class="app-view hidden" id="palaceGuideView">
+        <main class="app-container gradient-background" data-sidebar-state="closed">
+            <banner-element
+                    title="Palace of Culture"
+                    subtitle="Explore Iași's Cultural Landmark">
+                <toggle-menu-button></toggle-menu-button>
+                <reload-button></reload-button>
+                <info-button></info-button>
+                <back-to-menu-button></back-to-menu-button>
+            </banner-element>
+            <sidebar-element data-state="closed">
+                <close-sidebar-button></close-sidebar-button>
+                <sidebar-search></sidebar-search>
+                <sidebar-filter></sidebar-filter>
+            </sidebar-element>
+            <chat-area>
+                <chat-input></chat-input>
+                <default-message></default-message>
+            </chat-area>
+        </main>
+        <div class="background"></div>
+    </div>
+
+    <!-- TRANSPORT GUIDE VIEW -->
+    <div class="app-view hidden" id="transportGuideView">
+        <main class="app-container gradient-background" data-sidebar-state="closed">
+            <banner-element
+                    title="Public Transportation"
+                    subtitle="Iași Transport Routes & Schedules">
+                <toggle-menu-button></toggle-menu-button>
+                <reload-button></reload-button>
+                <info-button></info-button>
+                <back-to-menu-button></back-to-menu-button>
+            </banner-element>
+            <transport-sidebar-element data-state="closed">
+                <close-sidebar-button></close-sidebar-button>
+                <transport-sidebar-search></transport-sidebar-search>
+                <transport-sidebar-filter></transport-sidebar-filter>
+            </transport-sidebar-element>
+            <transport-guide>
+                <chat-input></chat-input>
+                <default-message></default-message>
+            </transport-guide>
+        </main>
+        <div class="background"></div>
+    </div>
+
+    <!-- EXHIBITIONS GUIDE VIEW -->
+    <div class="app-view hidden" id="exhibitionsGuideView">
+        <main class="app-container gradient-background" data-sidebar-state="closed">
+            <banner-element
+                    title="Temporary Exhibitions"
+                    subtitle="Current & Upcoming Events">
+                <toggle-menu-button></toggle-menu-button>
+                <reload-button></reload-button>
+                <info-button></info-button>
+                <back-to-menu-button></back-to-menu-button>
+            </banner-element>
+            <exhibitions-sidebar-element data-state="closed">
+                <close-sidebar-button></close-sidebar-button>
+                <exhibitions-sidebar-search></exhibitions-sidebar-search>
+                <exhibitions-sidebar-filter></exhibitions-sidebar-filter>
+            </exhibitions-sidebar-element>
+            <exhibitions-guide>
+                <chat-input></chat-input>
+                <default-message></default-message>
+            </exhibitions-guide>
+        </main>
+        <div class="background"></div>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div class="toast" id="toast"></div>
+    <!--        T E M P L A T E U R I -->
+    <template id="banner-template">
+        <!-- LEFT SIDE -->
+{#        style="display:contents; align-items:center; gap:10px;"#}
+        <div class="menu-slot"></div>
+
+        <!-- TITLE -->
+        <div class="logo-section">
+            <h1 class="logo-title">Palace of Culture</h1>
+            <span class="logo-subtitle">Explore Iași's Cultural Landmark</span>
+        </div>
+        <!-- RIGHT SIDE -->
+        <div class="action-btns-slot"></div>
+    </template>
+
+    <template id="toggle-menu-template">
+        <button class="icon-btn" id="menuBtn" title="Toggle Menu">
+                <i class="fas fa-bars"></i>
+        </button>
+    </template>
+
+    <template id="info-button-template">
+        <button class="icon-btn" id="infoBtn" title="Palace Information">
+            <i class="fas fa-info-circle"></i>
+        </button>
+    </template>
+
+    <template id="reload-button-template">
+        <button class="icon-btn" id="resetBtn" title="Start New Chat">
+            <i class="fas fa-sync-alt"></i>
+        </button>
+    </template>
+
+    <template id="sidebar-template">
+        <div class="search-filter-slot">
+            <h2 class="sidebar-title">Explore Rooms</h2>
+        </div>
+        <div class="rooms-slot" id="roomsList"></div>
+    </template>
+
+    <template id="close-sidebar-button-template">
+        <button class="icon-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5 8.25 12l7.5-7.5" />
+            </svg>
+        </button>
+    </template>
+
+    <template id="sidebar-search-template">
+        <input
+                type="text"
+                id="roomSearch"
+                placeholder="Find a room..."
+                class="search-input"
+        />
+{#        <i class="fas fa-search search-icon"></i>#}
+    </template>
+
+    <template id="sidebar-filter-template">
+        <span class = "filter-tab-slot">
+            <button class="filter-tab active" data-filter="all">All Rooms</button>
+            <button class="filter-tab" data-filter="museum">Museums</button>
+            <button class="filter-tab" data-filter="representative hall">Halls</button>
+            <button class="filter-tab" data-filter="attraction">Attractions</button>
+        </span>
+    </template>
+
+    <!-- TRANSPORT SIDEBAR TEMPLATES -->
+    <template id="transport-sidebar-template">
+        <div class="search-filter-slot">
+            <h2 class="sidebar-title">Explore Routes</h2>
+        </div>
+        <div class="routes-slot" id="routesList"></div>
+    </template>
+
+    <template id="transport-sidebar-search-template">
+        <input
+                type="text"
+                id="routeSearch"
+                placeholder="Find a route..."
+                class="search-input"
+        />
+    </template>
+
+    <template id="transport-sidebar-filter-template">
+        <span class="filter-tab-slot">
+            <button class="filter-tab active" data-filter="all">All Routes</button>
+            <button class="filter-tab" data-filter="tram">Tram Routes</button>
+            <button class="filter-tab" data-filter="bus">Bus Routes</button>
+        </span>
+    </template>
+
+    <template id="exhibitions-sidebar-template">
+        <div class="search-filter-slot">
+            <h2 class="sidebar-title">Explore Exhibitions</h2>
+        </div>
+        <div class="exhibitions-slot" id="exhibitionsList"></div>
+    </template>
+
+    <template id="exhibitions-sidebar-search-template">
+        <input
+                type="text"
+                id="exhibitionSearch"
+                placeholder="Find an exhibition..."
+                class="search-input"
+        />
+    </template>
+
+    <template id="exhibitions-sidebar-filter-template">
+        <span class="filter-tab-slot">
+            <button class="filter-tab active" data-filter="all">All Exhibitions</button>
+            <button class="filter-tab" data-filter="current">Current</button>
+            <button class="filter-tab" data-filter="future">Future</button>
+            <button class="filter-tab" data-filter="past">Past</button>
+        </span>
+    </template>
+
+    <template id="route-item-template">
+        <div class="route-item">
+            <div class="route-number"></div>
+            <div class="route-content">
+                <div class="route-name"></div>
+                <div class="route-type"></div>
+            </div>
+        </div>
+    </template>
+
+    <template id="room-item-template">
+        <div class="room-item">
+            <div class="room-content">
+                <div class="room-name"></div>
+                <div class="room-type"></div>
+                <div class="room-floor-info"></div>
+            </div>
+        </div>
+    </template>
+
+    <template id="exhibition-item-template">
+        <div class="exhibition-item">
+            <div class="exhibition-content">
+                <div class="exhibition-title"></div>
+                <div class="exhibition-museum"></div>
+                <div class="exhibition-meta"></div>
+            </div>
+        </div>
+    </template>
+
+    <template id="chat-template">
+            <div class="chat-messages" id="chatMessages">
+                <div class="messages-slot"></div>
+            </div>
+    </template>
+
+    <template id="transport-chat-template">
+            <div class="chat-messages" id="transportChatMessages">
+                <div class="messages-slot"></div>
+            </div>
+    </template>
+
+    <template id="exhibitions-chat-template">
+            <div class="chat-messages" id="exhibitionsChatMessages">
+                <div class="messages-slot"></div>
+            </div>
+    </template>
+
+    <template id="chat-input-template">
+        <div class="input-section">
+            <form id="chatForm" >
+                <div class="input-box">
+                    <input
+                            type="text"
+                            id="messageInput"
+                            placeholder="Ask me anything about the palace..."
+                            autocomplete="off"
+                            maxlength="500"
+                            class="message-input"
+                    />
+                    <button type="button" class="btn-voice" id="voiceButton" title="Voice input" aria-label="Voice input">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button type="submit" class="btn-send" id="sendButton">
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </template>
+
+    <!-- Same markup as chat-input-template (voice + send). Kept for older cached JS and explicit clones. -->
+    <template id="transport-chat-input-template">
+        <div class="input-section">
+            <form id="chatForm" >
+                <div class="input-box">
+                    <input
+                            type="text"
+                            id="messageInput"
+                            placeholder="Ask me about routes, fares, or schedules..."
+                            autocomplete="off"
+                            maxlength="500"
+                            class="message-input"
+                    />
+                    <button type="button" class="btn-voice" id="voiceButton" title="Voice input" aria-label="Voice input">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button type="submit" class="btn-send" id="sendButton">
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </template>
+
+    <template id="exhibitions-chat-input-template">
+        <div class="input-section">
+            <form id="chatForm" >
+                <div class="input-box">
+                    <input
+                            type="text"
+                            id="messageInput"
+                            placeholder="Ask me about past, current or future exhibitions..."
+                            autocomplete="off"
+                            maxlength="500"
+                            class="message-input"
+                    />
+                    <button type="button" class="btn-voice" id="voiceButton" title="Voice input" aria-label="Voice input">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button type="submit" class="btn-send" id="sendButton">
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </template>
+
+    <template id="default-message-template">
+        <div class="message assistant-message">
+            <div class="message-content">
+                <p class="message-title">Welcome to Your Private Tour</p>
+                <p>I'm your personal guide to the Palace of Culture. Select a room from the sidebar to explore, or ask me anything about the palace—from Moldavian culture to architecture, food recommendations, and accessibility information.</p>
+                <div class="welcome-tips">
+                    <p><strong>Getting Started:</strong> Click any room in the sidebar, or type your question below.</p>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="transport-default-message-template">
+        <div class="message assistant-message">
+            <div class="message-content">
+                <p class="message-title">Welcome to Transport Guide</p>
+                <p>I'm your personal transportation expert for Iași. Ask me about specific routes, bus and tram schedules, fares, how to reach major destinations, or any questions about public transportation in our city.</p>
+                <div class="welcome-tips">
+                    <p><strong>Getting Started:</strong> Ask me about routes to the airport, specific bus or tram lines, or type your transportation question below.</p>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="exhibitions-default-message-template">
+        <div class="message assistant-message">
+            <div class="message-content">
+                <p class="message-title">Welcome to Temporary Exhibitions Guide</p>
+                <p>Discover past, current and upcoming exhibitions at Palatul Culturii. Select an exhibition from the sidebar for details, then ask for recommendations based on your interests.</p>
+                <div class="welcome-tips">
+                    <p><strong>Getting Started:</strong> Use filters like Current/Future/Past or Art/History/Science, then click any exhibition card.</p>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="user-message-template">
+        <div class="message user-message">
+            <div class="message-content"></div>
+        </div>
+    </template>
+
+    <template id="assistant-message-template">
+        <div class="message assistant-message">
+            <div class="message-content"></div>
+        </div>
+    </template>
+
+    <template id="main-menu-template">
+        <div class="main-menu-container">
+            <div class="menu-header">
+                <h1 class="menu-title">Iași Smart Guide</h1>
+                <p class="menu-subtitle">Explore Iași's Cultural Heritage</p>
+            </div>
+            <div class="menu-cards">
+                <button class="menu-card btn-palace-guide">
+                    <div class="card-icon">
+                        <i class="fas fa-chess-rook"></i>
+                    </div>
+                    <h2 class="card-title">Palace of Culture</h2>
+                    <p class="card-description">Virtual tour guide with detailed room information, exhibitions, and cultural insights</p>
+                    <div class="card-arrow">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </button>
+
+                <button class="menu-card btn-transport-guide">
+                    <div class="card-icon">
+                        <i class="fas fa-bus"></i>
+                    </div>
+                    <h2 class="card-title">Public Transportation</h2>
+                    <p class="card-description">Complete routes, schedules, and transport information for trams and buses in Iași</p>
+                    <div class="card-arrow">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </button>
+
+                <button class="menu-card btn-exhibitions-guide">
+                    <div class="card-icon">
+                        <i class="fas fa-palette"></i>
+                    </div>
+                    <h2 class="card-title">Temporary Exhibitions</h2>
+                    <p class="card-description">Discover current and upcoming exhibitions at the Palace of Culture</p>
+                    <div class="card-arrow">
+                        <i class="fas fa-chevron-right"></i>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </template>
+
+    <template id="back-to-menu-button-template">
+        <button class="icon-btn back-to-menu-btn" id="backBtn" title="Back to Menu">
+            <i class="fas fa-arrow-left"></i>
+        </button>
+    </template>
+
+        {#        </T E M P L A T E U R I>          #}
+
+    <script type="module" src="{{ url_for('static', filename='js/main.js') }}?v=2.1"></script>
+
+</body>
+</html>
+

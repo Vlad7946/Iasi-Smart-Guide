@@ -1,0 +1,761 @@
+{
+  "palace_info": {
+    "name": "Palace of Culture",
+    "official_name": "Palatul Culturii",
+    "description": "The Palace of Culture in Iași is an emblematic building, built 1906-1925. This iconic Neo-Gothic structure houses the Moldova National Museum Complex with four museums dedicated to Moldavian heritage, culture, art, and science.",
+    "full_description": "The Palace of Culture (Romanian: Palatul Culturii) is an edifice located in Iași, Romania. The building served as the Administrative and Justice Palace until 1955, when its designation and use was changed, and assigned to the four museums nowadays united under the name of Moldavia National Museum Complex. Also, the building houses the Cultural Heritage Conservation-Restoration Centre, and hosts various exhibitions and other events. The Palace of Culture is listed in the National Register of Historic Monuments.",
+    "location": "Boulevard Ștefan cel Mare și Sfânt 1, 700028 Iași, Romania",
+    "built_years": "1906-1925",
+    "opening_year": 1925,
+    "construction_started": 1906,
+    "construction_completed": 1925,
+    "official_inauguration": "11 October 1925 by King Ferdinand I of Romania",
+    "architects": ["Ion D. Berindey", "Alexandru D. Xenopol", "Grigore Cerchez"],
+    "main_architect": "I.D. Berindei",
+    "architectural_styles": ["Neo-Gothic", "Neoclassical"],
+    "height_meters": 55,
+    "building_area_sqm": 34236,
+    "building_area_sqft": 368510,
+    "rooms_count": 298,
+    "windows_front": 92,
+    "windows_interior": 36,
+    "opening_hours": {
+      "monday": "Closed",
+      "tuesday": "Closed",
+      "wednesday": "10:00 - 17:00",
+      "thursday": "10:00 - 17:00",
+      "friday": "10:00 - 17:00",
+      "saturday": "10:00 - 17:00",
+      "sunday": "10:00 - 17:00"
+    },
+    "closed_days": "Monday, Tuesday",
+    "phone": "+40 232 275 979",
+    "website": "www.palatulculturii.ro",
+    "history": {
+      "previous_building": "Built on the location of the medieval Princely Court of Moldavia (from 1434)",
+      "former_names": ["Princely Palace of Moldavia", "Administrative Palace"],
+      "previous_renovations": [
+        {
+          "year": "1803-1806",
+          "prince": "Alexandru Moruzi",
+          "architect": "Johann Freywald"
+        },
+        {
+          "year": "1841-1843",
+          "prince": "Mihail Sturdza",
+          "architect": "Nicolai Sungurov"
+        }
+      ],
+      "legend": "Palace inherited the legend of 365 rooms, as many as the days within one year",
+      "construction_notes": "Reconstruction started in 1906-1907, halted during World War I due to resource limitations. The unfinished building sheltered Romanian and Russian troops, and housed different public institutions and military hospitals.",
+      "ww2_history": "During World War II, the Palace sheltered German troops, then Soviet troops",
+      "modernization": "1975-1977: Wood bridging from the last floor was replaced with cement and steel netting",
+      "earthquake": "The new bridging sustained the monument during the 1977 earthquake, but the first floor bridging, walls, ornaments and relief works were affected",
+      "restoration": "Large-scale restoration project (one of most complex in Romania since 1990) began in 2008, main works completed in April 2016",
+      "library": "Between 1955 and 2010, the Palace hosted the main branch of the Iași County Library",
+      "function_change": "1955: Changed from County Law Court and public institutions to exclusive cultural function"
+    },
+    "architecture": {
+      "design_style": "Flamboyant Neo-Gothic (unlike the old palace built in neoclassical style)",
+      "central_hall": "Shows figurative mosaic with Gothic bestiary - two-headed eagles, dragons, griffons, lions - concentrically arranged",
+      "glass_ceiling": "Superposed by glass ceiling room, where at first a greenhouse was arranged",
+      "modern_features": "Despite archaic-looking design, integrated modern materials and technologies of the era",
+      "innovative_materials": "Stone blocks replaced with light and cheaper materials. Special material licensed by Henri Coandă called bois-ciment imitating oak wood",
+      "decorative_ironmongery": "Remarkable decorative iron elements on doors of Voivodes' Hall",
+      "high_tech_features": "Electric lighting, pneumatic heating, ventilation system, thermostat, vacuum cleaners (all directed from machinery room at underground level)",
+      "fire_safety": "Treated wooden attic with ignifugeous product called orniton; roof uses special material named eternite (due to 14 fires affecting previous buildings)"
+    },
+    "clock_tower": {
+      "description": "Central architectural piece with crenels and alcoves dominated by eagle with open wings",
+      "access_method": "Great donjon tower serving as entrance",
+      "clock_faces": 3,
+      "clock_diameter_meters": 3.25,
+      "clock_diameter_feet": 11,
+      "clock_decoration": "Faces decorated with stained glass representing 12 astrological signs",
+      "guards_design": "Two young men dressed in national costumes painted on sides of clock faces (inspired from Peleș Castle)",
+      "illumination": "Stained glass windows and cross-shaped crenelations electrically illuminated at night",
+      "carillon_bells": 8,
+      "carillon_song": "Hora Unirii",
+      "carillon_mechanism": "Drum with 69 pins, plays each hour"
+    },
+    "museums": {
+      "complex_name": "Moldova National Museum Complex",
+      "complex_name_romanian": "Complexul Muzeal Național \"Moldova\"",
+      "description": "Four museums located in the Palace of Culture with own stores, libraries, and temporary exhibition halls",
+      "list": [
+        {
+          "name": "Art Museum",
+          "founded": 1860,
+          "note": "Oldest and largest art collection in Romania",
+          "artworks": 8700,
+          "national_patrimony": 1000,
+          "location": "First floor with 24 permanent exhibition rooms",
+          "galleries": ["Universal Art Gallery", "Romanian Modern Art Gallery", "Contemporary Art Gallery"],
+          "notable_artists": "Caravaggio, Paolo Veronese, Pietro Liberi, Carlo Dolci, Salvator Rosa, Francesco Solimena, Bartolomé Esteban Murillo, Anthony van Dyck, Jan Both, Bartholomeus van der Helst, Egbert van Heemskerk II, Nicolas Poussin, Philippe de Champaigne, Eustache Le Sueur, Guillaume Coustou, François Boucher",
+          "specific_exhibits": {
+            "romanian_modern_art": [
+              {
+                "name": "Paintings by Nicolae Grigorescu",
+                "description": "Works by one of Romania's most celebrated painters"
+              },
+              {
+                "name": "Works by Ștefan Luchian",
+                "description": "Important Romanian modern artist"
+              }
+            ],
+            "collections": [
+              {
+                "name": "Asachi collection",
+                "description": "Curated artworks from the Asachi heritage"
+              },
+              {
+                "name": "Negri collection",
+                "description": "Curated artworks from the Negri heritage"
+              },
+              {
+                "name": "Donici collection",
+                "description": "Curated artworks from the Donici heritage"
+              }
+            ],
+            "european_art": [
+              {
+                "name": "European paintings by Western artists",
+                "description": "Works from various European artists and periods"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Moldavia's History Museum",
+          "founded": 1916,
+          "objects": 48000,
+          "location": "West wing of ground floor",
+          "heritage": "Continuation of Antiquity Museum founded by Orest Tafrali in 1916",
+          "sections": ["Prehistory and Ancient History", "Medieval History", "Modern History", "Contemporary History"],
+          "notable_items": [
+            "70,000-year-old mammoth skull from Middle Palaeolithic Era",
+            "Pottery from Cucuteni culture",
+            "Dacian, Sarmatian, Gothic, and Roman artifacts",
+            "Armory and medieval items"
+          ],
+          "specific_exhibits": {
+            "prehistory_and_antiquity": [
+              {
+                "name": "Skull of Mammuthus trogontherii",
+                "age_years": 350000,
+                "significance": "Unique in Romania",
+                "period": "Middle Palaeolithic Era"
+              },
+              {
+                "name": "Clactonian flake from Valea Lupului",
+                "significance": "The oldest artifact in the museum"
+              },
+              {
+                "name": "Spindle whorl with runic inscription",
+                "locations": ["Erbiceni", "Lețcani"]
+              }
+            ],
+            "cucuteni_culture": [
+              {
+                "name": "Original Cucuteni ceramic vessels",
+                "description": "Painted pottery characteristic of Cucuteni culture"
+              }
+            ],
+            "medieval_period": [
+              {
+                "name": "Throne of Alexandru Lăpușneanu",
+                "period": "Medieval / Princely Period"
+              },
+              {
+                "name": "Sealed princely charters",
+                "century": "17th century documents"
+              },
+              {
+                "name": "Boyar lady's coat (contăș)",
+                "description": "Embroidered with gold and silver thread"
+              }
+            ],
+            "weapons_and_historical_objects": [
+              {
+                "name": "Sword attributed to Alexandru Ipsilanti",
+                "year": 1821
+              },
+              {
+                "name": "Hunting sword of Alexandru Ioan Cuza",
+                "description": "Gift from Napoleon III"
+              },
+              {
+                "name": "Campaign chest of Colonel Cerchez",
+                "event": "Plevna War"
+              }
+            ],
+            "symbolic_objects": [
+              {
+                "name": "19th-century Moldavian princely throne",
+                "period": "19th century"
+              },
+              {
+                "name": "Silver vessel bearing a princely coat of arms",
+                "description": "Decorated with heraldic symbols"
+              },
+              {
+                "name": "Pendant from the Răducăneni treasure",
+                "period": "9th–10th century"
+              }
+            ],
+            "special_discovery": [
+              {
+                "name": "The Moldavian Monoxyl",
+                "description": "Medieval dugout boat carved from a single tree trunk",
+                "period": "Medieval"
+              }
+            ]
+          },
+          "related_museums": ["Union Museum in Iași", "Mihail Kogălniceanu Memorial Museum in Iași", "Al. I. Cuza Memorial Palace in Ruginoasa", "Archaeological Reserve of Cucuteni"]
+        },
+        {
+          "name": "Ethnographic Museum of Moldavia",
+          "founded": 1943,
+          "objects": 13000,
+          "location": "West side, first and second floor",
+          "description": "Depicts Romanian advance through ages with objects used by inhabitants in daily activities",
+          "exhibits": [
+            "Agriculture and viticulture items",
+            "Animal raising equipment",
+            "Fishing and hunting tools",
+            "Apiculture items",
+            "Interiors of peasant houses",
+            "Pottery and weaving devices",
+            "Wood processing tools",
+            "Mask collections",
+            "Traditional costumes (many over 100 years old)"
+          ],
+          "specific_exhibits": {
+            "traditional_masks": [
+              {
+                "name": "Authentic traditional ritual masks",
+                "description": "Used in winter customs and seasonal celebrations",
+                "significance": "Important part of Moldavian cultural traditions"
+              }
+            ],
+            "textiles_and_costumes": [
+              {
+                "name": "Original Moldavian woven rugs (scoarțe)",
+                "age": "Over 100 years old",
+                "description": "Traditional weaving patterns and techniques"
+              },
+              {
+                "name": "Traditional costumes",
+                "age": "Many over 100 years old",
+                "description": "Authentic folk garments from various Moldavian regions"
+              }
+            ],
+            "crafts_and_production": [
+              {
+                "name": "Functional traditional weaving looms",
+                "description": "Working displays showing historical textile production"
+              },
+              {
+                "name": "Original pottery-making installations",
+                "description": "Tools and workspace used for traditional pottery manufacturing"
+              },
+              {
+                "name": "Traditional woodworking tools",
+                "description": "Historical tools and techniques of Moldavian carpentry"
+              }
+            ]
+          },
+          "related_museum": "Wine and Vineyard Museum in Hârlău"
+        },
+        {
+          "name": "Ștefan Procopiu Science and Technique Museum",
+          "founded": 1955,
+          "original_name": "Polytechnical Museum",
+          "renamed": 1994,
+          "renamed_after": "Physicist Ștefan Procopiu",
+          "objects": 8500,
+          "location": "Ground floor, east wing",
+          "sections": [
+            "Energetics",
+            "Sound Recording and Playback (unique within Romania)",
+            "Telecommunications",
+            "Mineralogy - Crystallography",
+            "Computers"
+          ],
+          "specific_exhibits": {
+            "measuring_instruments": [
+              {
+                "name": "Original measuring instruments",
+                "description": "Linked to Ștefan Procopiu's research in physics"
+              }
+            ],
+            "sound_recording_and_playback": [
+              {
+                "name": "Historical phonographs",
+                "period": "19th–20th century"
+              },
+              {
+                "name": "Historical gramophones",
+                "period": "19th–20th century"
+              },
+              {
+                "name": "Experimental installation converting sound into vibrations",
+                "description": "Interactive exhibit showing sound physics"
+              }
+            ],
+            "telecommunications_and_radio": [
+              {
+                "name": "Early 20th-century radio receivers",
+                "description": "Original models from the early wireless era"
+              }
+            ],
+            "mechanical_innovations": [
+              {
+                "name": "Mechanical musical automatons",
+                "description": "Automated musical devices showcasing mechanical precision"
+              }
+            ]
+          },
+          "related_museum": "Poni-Cernătescu Memorial Museum in Iași"
+        }
+      ]
+    },
+    "other_attractions": {
+      "gothic_room": {
+        "name": "Gothic Room",
+        "description": "Contains mosaic presenting medieval bestiarum (gryphons, bicephalous eagles, lions)"
+      },
+      "voivodes_room": {
+        "name": "Voivodes' Room",
+        "location": "First floor",
+        "description": "Portraits of Moldavia's rulers and Romania's kings starting with Decebalus and Trajan, plus paintings by Ștefan Dimitrescu and students"
+      },
+      "henri_coanda_room": {
+        "name": "Henri Coandă Room",
+        "description": "Named after carvings and relief works made by famous Romanian inventor of a cement invented by him"
+      },
+      "watch_tower": {
+        "name": "Turnul de Strajă (Watch Tower)",
+        "description": "Reminiscence of old Princely Court of Iași, with galleries underneath the court of the palace"
+      },
+      "lapidarium": {
+        "name": "Lapidarium",
+        "description": "Collection of capitals and other stone architectonic elements grouped on the left side"
+      },
+      "glass_ceiling_room": {
+        "description": "Superposed by glass ceiling room, where initially a greenhouse was arranged"
+      },
+      "stephen_statue": {
+        "name": "Equestrian statue of Stephen the Great",
+        "location": "In front of the palace",
+        "companions": "Framed by two Krupp cannons (trophies from Romanian War of Independence)"
+      }
+    }
+  },
+  "floors": [
+    {
+      "floor_number": 0,
+      "floor_name": "Ground Floor",
+      "floor_name_romanian": "Parter",
+      "wings": ["West Wing", "East Wing"],
+      "description": "Main entrance area with museums situated in the west and east wings",
+      "rooms": [
+        {
+          "id": "history_museum",
+          "name": "History Museum of Moldavia",
+          "name_romanian": "Muzeul de Istorie a Moldovei",
+          "type": "museum",
+          "description": "Comprehensive exhibition of Moldavian cultural heritage including traditional costumes, artifacts, and historical documents from medieval times to modern era. Located on the ground floor in the west wing.",
+          "wing": "West Wing",
+          "accessibility": "fully_accessible",
+          "highlights": ["Medieval manuscripts", "Traditional costumes", "Historical weapons", "Religious artifacts"],
+          "floor": 0,
+          "image": "muzeul-de-istorie.jpg"
+        },
+        {
+          "id": "stefan_procopiu",
+          "name": "Ștefan Procopiu Science and Technique Museum",
+          "name_romanian": "Muzeul Știintei și Tehnicii \"Ștefan Procopiu\"",
+          "type": "museum",
+          "description": "Interactive science museum showcasing historical scientific instruments, inventions, and displays about physics, chemistry, and technology. Located on the ground floor in the east wing.",
+          "wing": "East Wing",
+          "accessibility": "fully_accessible",
+          "highlights": ["Scientific instruments", "Technology exhibits", "Interactive displays"],
+          "floor": 0,
+          "image": "muzeul stefan procopopiu.jpg"
+        }
+      ]
+    },
+    {
+      "floor_number": 1,
+      "floor_name": "First Floor",
+      "floor_name_romanian": "Etaj 1",
+      "description": "Primary museum spaces and representative halls dedicated to Moldavian history, art, and heritage",
+      "rooms": [
+        {
+          "id": "art_museum",
+          "name": "Art Museum",
+          "name_romanian": "Muzeul de Artă",
+          "type": "museum",
+          "description": "Collection of Romanian and Moldavian paintings from 19th and 20th centuries, featuring renowned artists and contemporary works. Located mainly on the first floor with galleries and exhibition rooms.",
+          "accessibility": "fully_accessible",
+          "highlights": ["Traditional portraiture", "Landscape paintings", "Contemporary art"],
+          "floor": 1,
+          "image": "muzeul de arta.jpg"
+        },
+        {
+          "id": "ethnographic_museum_1",
+          "name": "Ethnographic Museum of Moldavia",
+          "name_romanian": "Muzeul Etnografic al Moldovei",
+          "type": "museum",
+          "description": "Dedicated to traditional Moldavian life, crafts, and customs. Features authentic textiles, pottery, tools, and household items from various regions of Moldavia. Covers rooms on the first floor on the western side.",
+          "wing": "Western side",
+          "accessibility": "fully_accessible",
+          "highlights": ["Traditional embroidery", "Folk costumes", "Ceramics", "Household artifacts"],
+          "floor": 1,
+          "image": "muzeul etnografic.jpg"
+        },
+        {
+          "id": "voivodes_hall",
+          "name": "Voivodes' Hall",
+          "name_romanian": "Sala Voievozilor",
+          "type": "representative hall",
+          "description": "A monumental hall located on the first floor, dedicated to Moldavian voivodes (rulers). Features period furnishings and historical displays of princely significance.",
+          "accessibility": "fully_accessible",
+          "capacity": 400,
+          "highlights": ["History of Moldavian rulers", "Period furnishings"],
+          "floor": 1,
+          "image": "sala voievozilor.jpg"
+        },
+        {
+          "id": "honor_hall",
+          "name": "Honor Hall",
+          "name_romanian": "Holul de Onoare",
+          "alternate_name": "Main Central Hall",
+          "type": "representative hall",
+          "description": "A large central decorative space functioning as a foyer between levels. This monumental hall straddles the ground and first floors, originally designed as an open-to-above space. Its grand architecture creates a sense of verticality and grandeur.",
+          "floor_spanning": [0, 1],
+          "accessibility": "fully_accessible",
+          "capacity": 500,
+          "highlights": ["Grand architecture", "Central foyer", "Multi-level design"],
+          "floor": 1,
+          "image": "holul de onoare.jpg"
+        }
+      ]
+    },
+    {
+      "floor_number": 2,
+      "floor_name": "Second Floor",
+      "floor_name_romanian": "Etaj 2",
+      "description": "Continuation of ethnographic museum exhibits",
+      "rooms": [
+        {
+          "id": "ethnographic_museum_2",
+          "name": "Ethnographic Museum of Moldavia",
+          "name_romanian": "Muzeul Etnografic al Moldovei",
+          "type": "museum",
+          "description": "Continuation of the ethnographic collection on the second floor. The ethnographic exhibition also occupies space on the second floor in the west side, showcasing additional traditional artifacts and cultural exhibits from across Moldavia.",
+          "wing": "Western side",
+          "accessibility": "fully_accessible",
+          "highlights": ["Traditional embroidery", "Folk costumes", "Ceramics", "Household artifacts"],
+          "floor": 2,
+          "image": "muzeul etnografic.jpg"
+        }
+      ]
+    },
+    {
+      "floor_number": 999,
+      "floor_name": "Other Notable Features",
+      "floor_name_romanian": "Alte Caracteristici Notabile",
+      "description": "Special attractions spanning multiple levels",
+      "rooms": [
+        {
+          "id": "gothic_mosaic_room",
+          "name": "Gothic Mosaic Room",
+          "name_romanian": "Sala Mozaicului Gotic",
+          "type": "attraction",
+          "description": "Stunning decorative mosaic area featuring intricate Gothic-inspired mosaic work and architectural details. The decorative mosaic area is visible in the central hall area, commonly located between the ground and first floors. A must-see attraction showcasing exceptional craftsmanship.",
+          "floor_spanning": [0, 1],
+          "accessibility": "fully_accessible",
+          "highlights": ["Intricate mosaics", "Gothic architecture", "Historical craftsmanship"],
+          "image": "sala gotica.jpg"
+        },
+        {
+          "id": "palace_clock_tower",
+          "name": "Clock Tower with Panoramic Access",
+          "name_romanian": "Turnul cu Ceas cu Acces Panoramic",
+          "type": "attraction",
+          "description": "Historic clock tower offering panoramic views of Iași city. The tower is an iconic landmark visible throughout the city. Accessed via stairs and elevator in the building. Not a traditional standard floor but an important architectural feature of the palace.",
+          "accessibility": "stairs_required",
+          "highlights": ["City views", "Historic clock", "Architectural landmark"],
+          "note": "Panoramic access available via stairs and elevator access points",
+          "image": "turnul cu ceas.jpg"
+        },
+        {
+          "id": "henri_coanda_room",
+          "name": "Henri Coandă Room",
+          "name_romanian": "Sala Henri Coandă",
+          "type": "attraction",
+          "description": "Special room dedicated to the decorative carvings and relief works associated with Henri Coandă's innovation in bois-ciment, a material that imitates carved oak wood. It highlights the palace's blend of historic style and modern technology.",
+          "floor": 1,
+          "accessibility": "fully_accessible",
+          "highlights": ["Bois-ciment decoration", "Relief carvings", "Henri Coandă legacy"],
+          "image": "sala henri coanda.jpg"
+        },
+        {
+          "id": "watch_tower",
+          "name": "Turnul de Strajă (Watch Tower)",
+          "name_romanian": "Turnul de Strajă",
+          "type": "attraction",
+          "description": "A watch tower that preserves the memory of the old Princely Court of Iași. It includes historical passages and galleries underneath the palace court, offering insight into the site's medieval layers.",
+          "accessibility": "partially_accessible",
+          "highlights": ["Historic tower", "Medieval court remnants", "Underground galleries"],
+          "image": "turnul de straja.jpg"
+        },
+        {
+          "id": "lapidarium",
+          "name": "Lapidarium",
+          "name_romanian": "Lapidarium",
+          "type": "attraction",
+          "description": "Architectural stone collection displaying capitals and carved elements recovered from earlier historical structures. The exhibit helps visitors understand the evolution of local craftsmanship and architecture.",
+          "accessibility": "fully_accessible",
+          "highlights": ["Stone capitals", "Architectural fragments", "Historical craftsmanship"],
+          "image": "lapidarium.jpg"
+        },
+        {
+          "id": "glass_ceiling_room",
+          "name": "Glass Ceiling Room",
+          "name_romanian": "Sala cu Tavan de Sticlă",
+          "type": "attraction",
+          "description": "Upper room above the central hall featuring a glass ceiling area originally designed as a greenhouse. It contributes to the palace's dramatic vertical perspective and natural light effects.",
+          "floor": 1,
+          "accessibility": "fully_accessible",
+          "highlights": ["Glass ceiling", "Original greenhouse concept", "Natural lighting design"],
+          "image": "camera cu tavan de sticla.jpg"
+        },
+        {
+          "id": "stephen_statue",
+          "name": "Equestrian Statue of Stephen the Great",
+          "name_romanian": "Statuia ecvestră a lui Ștefan cel Mare",
+          "type": "attraction",
+          "description": "Iconic equestrian monument positioned in front of the palace, framed by two Krupp cannons captured during the Romanian War of Independence. It is one of the most photographed symbols in the palace area.",
+          "floor": 0,
+          "accessibility": "fully_accessible",
+          "highlights": ["Historic monument", "Krupp cannons", "Landmark photo point"],
+          "image": "Statuia_lui_Ștefan_cel_Mare_din_Iași.jpg"
+        }
+      ]
+    }
+  ],
+  "facilities": {
+    "restrooms": {
+      "location": "Every floor near central elevators",
+      "accessible": true,
+      "note": "Clearly marked on floor maps"
+    },
+    "elevators": {
+      "total_count": 3,
+      "locations": ["central_core", "east_wing", "west_wing"],
+      "accessible": true,
+      "wheelchair_accessible": true
+    },
+    "cafeteria": {
+      "location": "Not available inside the palace",
+      "note": "There are multiple cafes near Palas Iași, a short walk from the Palace of Culture."
+    },
+    "information_desk": {
+      "location": "Ground Floor - Main Hall",
+      "hours": "10:00 - 17:00",
+      "services": ["directions", "maps", "event_information", "guided_tours"]
+    },
+    "coat_check": {
+      "location": "Main Hall entrance",
+      "cost": "Free",
+      "available": true
+    },
+    "gift_shop": {
+      "location": "Main Hall - South side",
+      "items": ["postcards", "books", "souvenirs", "traditional_crafts"],
+      "hours": "09:00 - 17:30"
+    },
+    "water_fountains": "Multiple locations throughout the palace",
+    "seating_areas": "Available on all floors"
+  },
+  "accessibility": {
+    "wheelchair_access": {
+      "available": true,
+      "description": "Multiple accessible routes with ramps and elevators on all main floors"
+    },
+    "parking": {
+      "accessible_parking": true,
+      "location": "Underground parking adjacent to palace",
+      "spaces_reserved": "Yes, multiple spaces"
+    },
+    "audio_guides": {
+      "available": true,
+      "languages": ["Romanian", "English", "French", "German"],
+      "request_at": "Information desk"
+    },
+    "guided_tours": {
+      "available": true,
+      "languages": ["Romanian", "English", "French"],
+      "duration": "45-90 minutes",
+      "booking": "Information desk or reservation phone"
+    },
+    "mobility_assistance": {
+      "wheelchairs_available": true,
+      "request_at": "Information desk",
+      "cost": "Free"
+    },
+    "accessible_restrooms": {
+      "locations": "Every floor",
+      "features": ["wheelchair_accessible_stalls", "grab_bars", "adequate_space"]
+    }
+  },
+  "culture": {
+    "moldavian_traditions": [
+      {
+        "name": "Traditional Embroidery",
+        "description": "Geometric and floral patterns unique to each region. Different patterns represent fertility, protection, and prosperity.",
+        "regions": ["Botoşani", "Suceava", "Iaşi"]
+      },
+      {
+        "name": "Folk Music & Dance",
+        "description": "Traditional hora (circle dance) and other folk dances performed at celebrations. Often accompanied by traditional instruments.",
+        "instruments": ["nai (pan pipes)", "fluier (wooden flute)", "cobza (stringed lute)"]
+      },
+      {
+        "name": "Easter Traditions",
+        "description": "Elaborate celebrations including egg painting (pysanky) with traditional patterns, religious processions, and family gatherings.",
+        "related_items": ["painted_eggs", "traditional_foods", "church_services"]
+      }
+    ],
+    "traditional_food": [
+      {
+        "name": "Mămăligă",
+        "pronunciation": "Muh-muh-lee-guh",
+        "description": "Creamy cornmeal porridge, a staple food in Moldavian cuisine. Can be served sweet or savory.",
+        "often_served_with": ["sour cream", "cheese", "sauteed_mushrooms"]
+      },
+      {
+        "name": "Sarmale",
+        "pronunciation": "Sarm-ahl-eh",
+        "description": "Cabbage rolls stuffed with rice and meat, slow-cooked in tomato sauce. A traditional holiday dish.",
+        "best_season": "Autumn and winter"
+      },
+      {
+        "name": "Ciorbă de Burtă",
+        "pronunciation": "Chor-buh deh burt-uh",
+        "description": "Traditional sour tripe soup, usually eaten after celebrations. Made with beef tripe and served with sour cream.",
+        "note": "Can be intimidating for first-time visitors but worth trying"
+      },
+      {
+        "name": "Plăcintă",
+        "pronunciation": "pluh-CHN-tuh",
+        "description": "Pastry with various fillings: cheese, apple, cabbage, or meat. Both savory and sweet varieties.",
+        "popular_filling": ["cheese_and_potato", "apple_cinnamon"]
+      },
+      {
+        "name": "Mici",
+        "pronunciation": "MEE-chee",
+        "description": "Grilled meat rolls (similar to kebab), traditional street food and appetizer. Served with mustard and bread.",
+        "where_to_find": "Restaurants, street food vendors"
+      }
+    ],
+    "greetings_and_etiquette": [
+      {
+        "situation": "Formal greeting",
+        "phrase": "Bună ziua (Good afternoon) / Bună seara (Good evening)",
+        "explanation": "Standard greeting, accompanied by a handshake in professional contexts"
+      },
+      {
+        "situation": "Friends greeting",
+        "explanation": "Close friends often greet with a hug or cheek kisses (usually 2 or 3 alternating cheeks)"
+      },
+      {
+        "situation": "Tipping",
+        "explanation": "Tipping 5-10% is common in restaurants and cafes. Not mandatory but appreciated."
+      },
+      {
+        "situation": "Table etiquette",
+        "explanation": "When dining, wait for the host to start eating. Compliments about food are always welcome. Refusing food can be seen as impolite."
+      },
+      {
+        "situation": "Visiting locals",
+        "explanation": "It's polite to remove shoes when entering a home and bring a small gift (wine, flowers, or sweets)"
+      }
+    ],
+    "local_history": {
+      "medieval_period": "Moldavia was an independent principality with strong cultural identity, famous for architectural monuments and resistance against Ottoman expansion",
+      "monastery_culture": "Neamț and Putna monasteries were important cultural centers, preserving medieval manuscripts and theological works",
+      "modern_iasi": "One of Romania's oldest cities (founded 1408) and historically the capital of Moldavian principality. Rich cultural heritage preserved in museums and architecture."
+    }
+  },
+  "tour_suggestions": [
+    {
+      "name": "Quick Visit",
+      "duration_minutes": 45,
+      "focus": ["Honor Hall", "History Museum (Ground Floor) - highlights only", "Gift shop"],
+      "description": "Perfect for busy tourists - see the main architectural features and key museum items"
+    },
+    {
+      "name": "Standard Visit",
+      "duration_minutes": 120,
+      "focus": ["History Museum (Ground Floor)", "Art Museum (First Floor)", "Ethnographic Museum highlights", "Explore first two floors"],
+      "description": "Balanced experience covering main exhibitions without rushing"
+    },
+    {
+      "name": "Cultural Deep Dive",
+      "duration_minutes": 180,
+      "focus": ["All Ground and First Floor museums", "Guided tour", "Gothic Mosaic Room", "Cafe break near Palas Iași", "Tower views if climbed"],
+      "description": "Comprehensive experience with time for details and cultural context"
+    }
+  ],
+  "nearby_attractions": [
+    {
+      "name": "Metropolitan Cathedral",
+      "distance_km": 0.3,
+      "description": "Beautiful Orthodox cathedral with stunning frescoes and architecture"
+    },
+    {
+      "name": "Copou Park",
+      "distance_km": 0.5,
+      "description": "Large public park perfect for walking, with botanical gardens and peaceful areas"
+    },
+    {
+      "name": "Old Town",
+      "distance_km": 1.0,
+      "description": "Historic district with traditional restaurants, shops, and narrow medieval streets"
+    }
+  ],
+  "faq": [
+    {
+      "question": "How long does it take to see the palace?",
+      "answer": "45 minutes for a quick overview, 2-3 hours for a thorough visit. First-time visitors usually spend 90 minutes exploring the ground and first floors."
+    },
+    {
+      "question": "Is photography allowed?",
+      "answer": "Photography is generally allowed in public areas. Some exhibitions may have restrictions - check signs at each room."
+    },
+    {
+      "question": "Do I need a guide?",
+      "answer": "Not required, but guides enhance understanding. Audio guides available in multiple languages. Professional guides can be arranged."
+    },
+    {
+      "question": "What's the best time to visit?",
+      "answer": "Morning hours (10-12 AM) are quieter. Afternoon can be more crowded. Wednesday-Thursday typically have fewer visitors."
+    },
+    {
+      "question": "Can I eat inside the palace?",
+      "answer": "There is no cafeteria inside the palace. You can find multiple cafes near Palas Iași, just a short walk away."
+    },
+    {
+      "question": "Is the palace kid-friendly?",
+      "answer": "Yes! Kids enjoy exploring the halls and many exhibits have interactive elements. The Honor Hall and Gothic Mosaic Room are impressive for all ages."
+    },
+    {
+      "question": "What are the opening hours?",
+      "answer": "Wednesday to Sunday: 10:00 - 17:00. Closed on Mondays and Tuesdays."
+    }
+  ]
+}
