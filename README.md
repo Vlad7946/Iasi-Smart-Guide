@@ -1,670 +1,149 @@
-# 🏛️ Iași Smart Guide - Palace of Culture
+# Iași Smart Guide
 
-A conversational AI tourist assistant for the Palace of Culture in Iași, Romania. Modern, responsive, and built for real travelers.
-
-**Status:** MVP v1.0 (Interactive Palace of Culture Guide - Production Ready)
+Web application for visitors to **Iași, Romania**: a single-page experience with three AI-assisted guides—**Palace of Culture**, **public transport**, and **temporary exhibitions** at the Palace. The UI is built with **vanilla JavaScript** (Web Components); the backend is **Flask** with **DeepSeek** (OpenAI-compatible HTTP API) and JSON knowledge files—no database.
 
 ---
 
-## 🎯 What is This?
+## What you get
 
-A chat interface that helps tourists navigate, understand, and explore the Palace of Culture using conversational AI. Ask anything:
+| Module | Data | Behaviour |
+|--------|------|-----------|
+| **Palace of Culture** | `palace_data.json` | Chat answers use palace rooms, museums, facilities, accessibility, culture, and ticketing. Sidebar to browse rooms by floor/type; **Info** shows hours, contacts, and ticket summary from JSON. |
+| **Public transportation** | `transport_data.json` | Chat about trams/buses; sidebar for routes and filters. |
+| **Temporary exhibitions** | `exhibitions_data.json` | Chat about current/past/upcoming exhibitions; sidebar with search and filters; **Info** shows practical notes and temporary-exhibition ticket tiers. |
 
-- "Where are the restrooms?" → Get exact location + accessibility info
-- "Tell me about Moldavian traditions" → Rich cultural context
-- "What should I eat?" → Traditional food recommendations with pronunciation
-- "Is it wheelchair accessible?" → Detailed accessibility information
+Conversation context is **in-memory** on the server and is **cleared when you switch guide** (`/set-guide`). For production, replace with Redis or similar if you need persistence.
 
-**Technology Stack:**
-- **Backend:** Python + Flask
-- **AI Model:** DeepSeek Chat (OpenAI-compatible API)
-- **Frontend:** Modern HTML5 + CSS3 + Vanilla JavaScript
-- **Data:** JSON knowledge base (no external database)
-- **Cost:** ~$0.14 per 1M tokens (highly efficient)
+**Voice input** uses the browser’s **[Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API)** (`SpeechRecognition`) as the **primary** path—no server round-trip for dictation when the browser supports it. **Optional fallback:** `POST /transcribe` uses **local OpenAI Whisper** (`openai-whisper`); first use downloads/loads the model (see `WHISPER_MODEL` in `app.py` / env).
 
 ---
 
-## ⚡ Quick Start (5 Minutes)
+## Tech stack
 
-### 1. Prerequisites
-- Python 3.9+
-- DeepSeek API key (sign up at [platform.deepseek.com](https://platform.deepseek.com))
+- **Backend:** Python 3, Flask, Flask-CORS, `openai` SDK → DeepSeek base URL, `python-dotenv`, Gunicorn (for deployment)
+- **Speech:** **Web Speech API** in the frontend (primary); **`openai-whisper`** on the server for optional `/transcribe` fallback (local CPU/GPU)
+- **Frontend:** `templates/index.html`, `static/css/`, `static/js/` (ES modules + Web Components)
+- **Knowledge:** `palace_data.json`, `transport_data.json`, `exhibitions_data.json` (re-read on relevant API calls)
 
-### 2. Setup
+---
+
+## Prerequisites
+
+- **Python 3.10+** recommended (3.9+ may work; Whisper wheels vary by platform)
+- **[DeepSeek](https://platform.deepseek.com) API key** for chat
+
+---
+
+## Quick start
 
 ```bash
-# Navigate to project
-cd iasi-smart-guide
+cd Iasi-Smart-Guide-master   # or your clone folder name
 
-# Create virtual environment
 python -m venv venv
-
-# Activate it
 # Windows:
 venv\Scripts\activate
-# Mac/Linux:
+# macOS / Linux:
 source venv/bin/activate
 
-# Install dependencies
 pip install -r requirements.txt
 ```
 
-### 3. Configure API
+Create a **`.env`** file in the project root (you can start from `.env.example`):
 
-Edit `app.py` and set your DeepSeek API key:
-```python
-client = OpenAI(
-    api_key="your-deepseek-api-key-here",
-    base_url="https://api.deepseek.com"
-)
+```env
+DEEPSEEK_API_KEY=your_key_here
 ```
 
-### 4. Run
+Do **not** commit real keys. Keep `.env` gitignored.
 
 ```bash
 python app.py
 ```
 
-Visit: **http://localhost:5001**
+Open **http://localhost:5001** (port is set in `app.py` under `app.run(..., port=5001)`).
 
 ---
 
-## 📁 Project Structure
+## Environment variables
+
+| Variable | Required | Purpose |
+|----------|----------|---------|
+| `DEEPSEEK_API_KEY` | **Yes** (for `python app.py`) | Chat completions via DeepSeek |
+| `WHISPER_MODEL` | No | Whisper size label, default `base` (see `app.py`) |
+| `FLASK_ENV`, `FLASK_DEBUG`, `HOST`, `PORT` | No | Shown in `.env.example`; the dev entrypoint currently uses fixed `debug=True`, `host=0.0.0.0`, `port=5001` unless you change `app.py` |
+
+---
+
+## HTTP API (summary)
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| `GET` | `/` | Main SPA (HTML) |
+| `POST` | `/chat` | JSON `{"message":"..."}` → model reply (uses current guide context) |
+| `POST` | `/set-guide` | JSON `{"guide":"palace"|"transport"|"exhibitions"}` → switch context and clear history |
+| `POST` | `/reset` | Clear conversation history |
+| `POST` | `/transcribe` | Multipart form field `audio` → local Whisper transcript |
+| `GET` | `/health` | Status + whether `DEEPSEEK_API_KEY` is loaded |
+| `GET` | `/suggestions` | Sample question list for UX |
+| `GET` | `/api/palace-data` | Full palace JSON (no-store headers) |
+| `GET` | `/api/transport-data` | Transport JSON |
+| `GET` | `/api/exhibitions-data` | Exhibitions JSON |
+| `GET` | `/palace_data.json`, `/transport_data.json`, `/exhibitions_data.json` | Fallback JSON mirrors used by the frontend if the `/api/*` routes fail |
+
+---
+
+## Project layout
 
 ```
-iasi-smart-guide/
-├── app.py                          # Flask backend + DeepSeek integration
-├── palace_data.json                # Knowledge base with palace information
-├── requirements.txt                # Python dependencies
-├── README.md                       # This file
+├── app.py                 # Flask app, prompts, DeepSeek, Whisper, routes
+├── requirements.txt
+├── .env.example           # Template only — use your own secrets in .env
+├── palace_data.json       # Palace: floors/rooms, museums, ticketing, culture, …
+├── transport_data.json    # Tram/bus routes and metadata
+├── exhibitions_data.json  # Temporary exhibitions list and fields
 ├── templates/
-│   └── index.html                 # Professional chat UI
+│   └── index.html         # Shell + templates for banners, sidebars, chats
 └── static/
-    ├── css/
-    │   └── style.css              # Modern responsive styling
-    ├── js/
-    │   ├── main.js                # Chat logic & event handling
-    │   └── data.js                # Palace data loader
+    ├── css/style.css
+    └── js/
+        ├── main.js        # Navigation, chat, guide switching, room/route handlers
+        ├── data.js        # Fetch JSON + flatten rooms/routes/exhibitions
+        └── components/    # Web Components (ChatArea, sidebars, banners, …)
 ```
+
+The **Palace** sidebar lists **rooms** defined under `floors` in `palace_data.json` (museums, halls, clock tower, outdoor statue, etc.), not a fixed “9 rooms”—the exact count depends on that file.
 
 ---
 
-## 🏗️ Architecture
+## Editing content
 
-### Data Flow
+- **Palace answers & Info panel:** update `palace_data.json` (including `palace_info.ticketing` for ticket copy).
+- **Transport:** update `transport_data.json`.
+- **Exhibitions:** update `exhibitions_data.json`; **Info** copy for exhibitions is in `static/js/components/ExhibitionsGuide.js` (`showInfo()`).
 
-```
-User Types Message (Browser)
-         ↓
-JavaScript sends /chat request
-         ↓
-Flask loads palace_data.json (fresh on each request)
-         ↓
-Builds system prompt with palace context
-         ↓
-Sends to DeepSeek API via OpenAI SDK
-         ↓
-Receives response from AI model
-         ↓
-Returns to frontend
-         ↓
-Displays in chat bubble with typing indicator
-```
-
-### Key Features
-
-- **Dynamic Data Loading:** `palace_data.json` loads fresh on every API call (no server caching)
-- **No Browser Cache:** HTTP headers prevent client-side caching
-- **Professional UI:** Modern chat interface with room browsing sidebar
-- **Room Information:** Browse 9 palace rooms with descriptions, highlights, accessibility info
-- **Floor Navigation:** Ground Floor, First Floor, Second Floor organization
-
-### Knowledge Base Structure
-
-`palace_data.json` contains:
-
-```json
-{
-  "palace_info": {
-    "name": "Palace of Culture",
-    "architects": ["Ion D. Berindey", "Alexandru D. Xenopol", "Grigore Cerchez"],
-    "height": "55m",
-    "hours": "Wednesday-Sunday 10:00-17:00",
-    "phone": "+40 232 275 979"
-  },
-  "floors": [
-    {
-      "floor_number": 0,
-      "floor_name": "Ground floor",
-      "rooms": [...]
-    },
-    {
-      "floor_number": 1,
-      "floor_name": "First floor",
-      "rooms": [...]
-    }
-  ],
-  "facilities": {...},
-  "accessibility": {...},
-  "culture": {
-    "traditions": [...],
-    "food": [...]
-  }
-}
-```
-
-### API Endpoints
-
-| Endpoint | Method | Purpose |
-|----------|--------|---------|
-| `/` | GET | Serve chat interface |
-| `/chat` | POST | Send user message, get AI response |
-| `/api/palace-data` | GET | Get palace data JSON |
-| `/reset` | POST | Clear conversation history (testing) |
-| `/health` | GET | Check API health status |
-
-### Room Categories
-
-The palace contains these types of rooms:
-- **Museums:** History Museum, Science Museum, Art Museum, Ethnographic Museum
-- **Historic Halls:** Voivodes' Hall, Honor Hall
-- **Attractions:** Gothic Mosaic Room, Clock Tower
+Restart Flask after JSON edits (or rely on per-request reload where implemented).
 
 ---
 
-## 🎨 Design & Features
-
-### Why This Works
-
-**1. Familiar Chat Interface**
-- Reduces cognitive load for stressed travelers
-- Professional, modern design (not AI-generated looking)
-
-**2. Mobile-Responsive**
-- Optimized for phones (768px, 480px breakpoints)
-- Touch-friendly buttons and input
-- Works on tablets and desktops
-
-**3. Room Browser**
-- Sidebar with palace room listing
-- Search and filter by room type
-- Click to see room details in chat
-- Floor information and accessibility badges
-
-**4. Professional Styling**
-- Color scheme: Deep purple (#1a2332) + Gold accent (#b8860b)
-- Modern typography and spacing
-- Responsive flexbox layout
-- Accessibility-focused
-
-**5. Smart Data Loading**
-- Fresh palace data on every request (no stale caching)
-- No external database dependencies
-- Fast JSON-based lookups
-
-**6. Cost-Effective AI**
-- DeepSeek API: $0.14 per 1M tokens (vs Claude's higher cost)
-- Efficient model for conversational AI
-- OpenAI-compatible SDK (easy model swapping)
-
----
-
-## 💬 Example Conversations
-
-### Example 1: Navigation Question
-
-**Tourist:** "Which rooms are on the first floor?"
-
-**Guide:**
-```
-On the First Floor you will find the Art Museum, the Ethnographic Museum of Moldavia on the western side and the grand Voivodes' Hall. The magnificent Honor Hall also spans from the Ground Floor up to this level. Would you like details about any of these specific rooms?
-```
-
-### Example 2: Cultural Question
-
-**Tourist:** "What should I eat in Iași?"
-
-**Guide:**
-```
-You absolutely must try these traditional Moldavian dishes:
-
-🍲 Mămăligă (Muh-muh-lee-guh) - A creamy cornmeal porridge served with sour cream and cheese
-
-🥬 Sarmale (Sarm-ahl-eh) - Tender cabbage rolls stuffed with rice and meat, slow-cooked in tomato sauce. 
-Perfect for autumn and winter!
-
-🍖 Mici (MEE-chee) - Grilled meat rolls similar to kebab, served with mustard. A beloved street food!
-
-All of these reflect centuries of Moldavian culinary tradition. I recommend trying them at a local 
-restaurant in the Old Town (about 1 km from here).
-
-Would you like pronunciation tips for any of these?
-```
-
-### Example 3: Accessibility Question
-
-**Tourist:** "Is the Palace wheelchair accessible?"
-
-**Guide:**
-```
-Yes! The Palace of Culture is fully wheelchair accessible:
-
-✓ Multiple accessible routes with ramps throughout
-✓ Elevators on all main floors (central, east, and west wings)
-✓ Accessible restrooms on every floor with grab bars and adequate space
-✓ Free wheelchairs available at the information desk
-✓ Reserved accessible parking in the adjacent underground garage
-
-Our staff can provide mobility assistance if needed. Please ask at the information desk 
-upon arrival, and they'll make sure your visit is comfortable.
-
-Anything else you'd like to know?
-```
-
----
-
-## 🚀 Deployment
-
-### Local Development
-```bash
-python app.py
-# Runs on http://localhost:5001
-```
-
----
-
-## ☁️ Deploy to Cloud (Recommended)
-
-### Option 1: Railway (⭐ Easiest - 5 minutes)
-
-**Requirements:** GitHub account, Railway account (free)
-
-**Steps:**
-
-1. **Create GitHub repo**
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit"
-   git remote add origin https://github.com/your-username/iasi-smart-guide.git
-   git branch -M main
-   git push -u origin main
-   ```
-
-2. **Connect to Railway**
-   - Go to [railway.app](https://railway.app)
-   - Click "New Project" → "Deploy from GitHub"
-   - Select your repo
-   - Wait for automatic detection (it will find your `requirements.txt`)
-
-3. **Add API Key**
-   - In Railway dashboard, go to Variables
-   - Add: `DEEPSEEK_API_KEY` = `your-key-here`
-   - Deploy will auto-restart
-
-4. **Done!**
-   - Your app is live at: `https://your-project-name.up.railway.app`
-   - Redeploy anytime by pushing to GitHub
-
-**Cost:** Free tier available (~$5/month paid)
-
----
-
-### Option 2: Heroku (5-10 minutes)
-
-**Requirements:** GitHub account, Heroku account (paid now, ~$7/month)
-
-**Steps:**
-
-1. **Create Procfile** (tells Heroku how to run your app)
-   ```
-   web: gunicorn app:app
-   ```
-
-2. **Install gunicorn**
-   ```bash
-   pip install gunicorn
-   pip freeze > requirements.txt
-   ```
-
-3. **Push to GitHub**
-   ```bash
-   git add .
-   git commit -m "Add Procfile for Heroku"
-   git push origin main
-   ```
-
-4. **Deploy via Heroku**
-   ```bash
-   heroku login
-   heroku create your-app-name
-   heroku config:set DEEPSEEK_API_KEY="your-key-here"
-   git push heroku main
-   ```
-
-5. **View logs**
-   ```bash
-   heroku logs --tail
-   ```
-
-**Cost:** $7/month minimum (paid only)
-
----
-
-### Option 3: Fly.io (5-10 minutes)
-
-**Requirements:** GitHub account, Fly.io account (free tier available)
-
-**Steps:**
-
-1. **Install Fly CLI**
-   ```bash
-   curl -L https://fly.io/install.sh | sh
-   ```
-
-2. **Launch app**
-   ```bash
-   fly auth login
-   fly launch
-   ```
-
-3. **Set secrets**
-   ```bash
-   fly secrets set DEEPSEEK_API_KEY="your-key-here"
-   ```
-
-4. **Deploy**
-   ```bash
-   fly deploy
-   ```
-
-**Cost:** Free tier available (~$3/month for paid)
-
----
-
-### Option 4: Replit (Easiest - 2 minutes, but slower)
-
-1. Go to [replit.com](https://replit.com)
-2. Click "Import from GitHub"
-3. Paste your GitHub repo URL
-4. Add secret: `DEEPSEEK_API_KEY`
-5. Click "Run"
-
-**Cost:** Free (with limitations)
-
----
-
-### Docker (Advanced - Self-hosted)
-
-```dockerfile
-FROM python:3.11-slim
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
-CMD ["python", "app.py"]
-```
-
-**Build & Run:**
-```bash
-docker build -t iasi-guide .
-docker run -e DEEPSEEK_API_KEY="your-key" -p 5001:5001 iasi-guide
-```
-
----
-
-## 📊 Deployment Comparison
-
-| Platform | Cost | Setup Time | Speed | Free Tier | Best For |
-|----------|------|-----------|-------|-----------|----------|
-| **Railway** ⭐ | $5/mo | 5 min | Fast | Yes | Easy deployment |
-| **Fly.io** | $3/mo | 5 min | Very Fast | Yes | Performance |
-| **Heroku** | $7/mo | 10 min | Good | No | Simplicity |
-| **Replit** | Free | 2 min | Slow | Yes | Testing only |
-| **Docker** | Variable | 15 min | Depends | Yes | Full control |
-
-**Recommendation:** Use **Railway** for easiest, fastest deployment with free tier.
-
----
-
-## 📊 Conversation Examples from Testing
-
-```
-User: "How long does this palace have been here?"
-Guide: "The Palace of Culture was built between 1906 and 1925—over 100 years of history! 
-It's a stunning example of Neo-Renaissance architecture with Byzantine elements, representing 
-the pinnacle of Moldavian cultural achievement. It remains one of Romania's largest buildings 
-and is absolutely worth exploring at your own pace."
-
----
-
-User: "Any tip about visiting?"
-Guide: "Great question! Here are my tips:
-
-🌅 Visit early (10-11 AM) for fewer crowds
-📸 Photography is allowed in public areas (check room-specific signs)
-👟 Comfortable shoes recommended—lots of walking!
-📝 Grab a free map at the information desk
-🎧 Consider an audio guide for deeper context
-
-The best experience? Spend 90 minutes exploring at your own pace, then grab coffee!
-
-Would you like specific floor recommendations?
-```
-
----
-
-## 🔧 Configuration
-
-### API Key Setup
-
-In `app.py`, update your DeepSeek API key:
-
-```python
-from openai import OpenAI
-
-client = OpenAI(
-    api_key="your-deepseek-api-key",
-    base_url="https://api.deepseek.com"
-)
-```
-
-### Environment
-
-The app runs on `http://localhost:5001` with:
-- Flask in development mode
-- CORS enabled for local testing
-- Cache headers preventing browser caching
-- Dynamic data loading on each request
-
----
-
-## 🆘 Troubleshooting
-
-### Issue: "Models data mismatch" or Old Data Showing
-
-**Cause:** Browser or server caching old data  
-**Solution:** 
-1. Hard refresh browser: `Ctrl+Shift+R` (Windows) or `Cmd+Shift+R` (Mac)
-2. Clear browser cache
-3. Restart Flask: `Ctrl+C` and `python app.py`
-4. Check `palace_data.json` is saved correctly
-
-### Issue: API Key Error
-
-**Cause:** Invalid or expired DeepSeek API key  
-**Solution:**
-1. Check API key in `app.py`
-2. Verify key at [platform.deepseek.com](https://platform.deepseek.com)
-3. Ensure no extra spaces: `"key-here"` not `"key-here "`
-
-### Issue: Connection Refused (Port 5001)
-
-**Cause:** Port already in use or Flask not running  
-**Solution:**
-1. Ensure venv is activated
-2. Check if another process uses port 5001: `netstat -ano | findstr :5001` (Windows)
-3. Kill process or use different port: `python app.py` (edit PORT in app.py)
-
-### Issue: Chat Not Responding
-
-**Cause:** DeepSeek API timeout or unreachable  
-**Solution:**
-1. Check internet connection
-2. Verify API status at [platform.deepseek.com](https://platform.deepseek.com)
-3. Check API key has remaining quota
-4. Open browser console (F12) for error messages
-
----
-
-## 🧪 Testing Recommendations
-
-### Try These Questions
-
-**Navigation:**
-- "Where is the Art Museum?"
-- "How do I get to the First Floor?"
-- "Are there restrooms available?"
-
-**Cultural:**
-- "Tell me about Moldavian traditions"
-- "What is the palace's history?"
-- "Who designed this building?"
-
-**Practical:**
-- "What are the opening hours?"
-- "Is the palace wheelchair accessible?"
-- "Can I take photos here?"
-
-**Local:**
-- "What should I eat in Iași?"
-- "What's nearby to visit?"
-- "Best time to visit?"
-
-### Manual API Testing
+## Production run (example)
 
 ```bash
-# Check if Flask is running
-curl http://localhost:5001/health
-
-# Get palace data
-curl http://localhost:5001/api/palace-data
-
-# Send a chat message
-curl -X POST http://localhost:5001/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message":"Where are restrooms?"}'
+gunicorn app:app --bind 0.0.0.0:5001
 ```
 
----
-
-## 📊 Performance
-
-- **API Response Time:** 1-3 seconds (depends on DeepSeek API)
-- **Data Load Time:** <100ms (JSON lookup)
-- **Page Load:** <2 seconds
-- **Mobile Score:** Responsive on all devices
-- **Cost Efficiency:** ~$0.14 per 1M tokens (DeepSeek)
+Set `DEEPSEEK_API_KEY` in the process environment. Tune workers/timeouts for your host. Whisper is heavy; if you do not need voice, you can avoid loading it by not calling `/transcribe` (the model is still loaded on first transcription request).
 
 ---
 
-## 🎓 Commands Reference
+## Troubleshooting
 
-### Running Locally
-
-```bash
-# Activate virtual environment
-source venv/bin/activate  # Mac/Linux
-venv\Scripts\activate     # Windows
-
-# Start Flask server
-python app.py
-
-# In browser: http://localhost:5001
-```
-
-### Troubleshooting in Terminal
-
-```powershell
-# Kill Flask process (Windows)
-Get-Process python | Stop-Process -Force
-
-# Check running processes
-Get-Process python
-
-# Restart Flask
-python app.py
-```
+- **`DEEPSEEK_API_KEY not found`:** create `.env` in the project root or export the variable before starting Python.
+- **Stale UI data:** hard-refresh the browser; palace/transport/exhibition endpoints send no-cache headers.
+- **Chat always “palace”:** ensure the frontend called `/set-guide` when changing section (see `main.js` flow).
+- **Whisper errors:** confirm `pip install -r requirements.txt` succeeded on your OS/Python version; try a smaller `WHISPER_MODEL` (e.g. `tiny`).
 
 ---
 
-## 🎯 Project Status & Roadmap
+## Acknowledgements
 
-### ✅ Completed (MVP v1.0)
-- Core Flask backend with DeepSeek API integration
-- Professional responsive chat interface
-- Room browser with sidebar navigation
-- Palace data structure with 9 rooms
-- Floor organization (Ground, First, Second)
-- Dynamic data loading (no server caching)
-- API cache headers preventing browser caching
-- Accessibility information for rooms
-- Cultural content (traditions, food, customs)
-
-### 🔄 In Progress
-- Suggested questions list (34 questions in 7 categories)
-- UI integration for quick suggestion buttons
-- Fine-tuning AI responses for contextual accuracy
-
-### 📋 Future Enhancements (Phase 2)
-- [ ] Multi-language support (Romanian, English, French, German)
-- [ ] Voice input/output (speech recognition)
-- [ ] Map visualization of palace floors
-- [ ] Real-time availability of rooms
-- [ ] Event calendar integration
-- [ ] User feedback & ratings system
-- [ ] Mobile app (PWA or native)
-- [ ] Analytics dashboard for popular questions
-- [ ] Integration with tour booking system
-
----
-
-## 👨‍💼 Development Notes
-
-### Recent Fixes & Improvements
-1. **Resolved Data Caching:** Implemented dynamic data loading on each request
-2. **Browser Cache Control:** Added HTTP headers preventing stale data
-3. **Professional UI:** Redesigned to modern standards (not AI-generated looking)
-4. **API Migration:** Switched from Anthropic Claude to cost-effective DeepSeek
-5. **Room Management:** Clean sidebar with search and filtering
-
-### Known Limitations
-- No real-time room availability status
-- Limited to text-based interaction (voice planned)
-- No offline mode (requires internet)
-- Question suggestions not yet integrated in UI
-
----
-
-## 📄 License
-
-MIT License - Use freely for commercial projects
-
----
-
-## 🙏 Acknowledgments
-
-- **Palace of Culture:** Historic landmark in Iași, Romania
-- **Built with:** Python, Flask, DeepSeek API, Vanilla JS
-- **Design inspiration:** Modern chat applications (WhatsApp, Messenger)
-
----
-
-## 💬 Feedback & Questions
-
-For issues, suggestions, or questions:
-1. Check the troubleshooting section above
-2. Review console errors (F12 in browser)
-3. Check Flask terminal for server errors
-
-**Made with ❤️ for tourism in Iași**
+Content is inspired by public information about the **Palace of Culture (Palatul Culturii)**, **RATP Iași**-style transport, and museum programming—verify details before using in a commercial or official capacity.

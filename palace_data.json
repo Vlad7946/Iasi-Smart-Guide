@@ -31,6 +31,120 @@
     "closed_days": "Monday, Tuesday",
     "phone": "+40 232 275 979",
     "website": "www.palatulculturii.ro",
+    "ticketing": {
+      "included_in_any_museum_ticket": [
+        "Honor Hall",
+        "Voivodes' Room",
+        "Henri Coandă Room"
+      ],
+      "individual_museum_ticket": {
+        "applies_to_museums": [
+          "Art Museum",
+          "Moldavia's History Museum",
+          "Ethnographic Museum of Moldavia",
+          "Ștefan Procopiu Science and Technique Museum"
+        ],
+        "prices": {
+          "full_ticket": {
+            "box_office": "30 lei",
+            "online": "25 lei"
+          },
+          "reduced_50_percent": {
+            "box_office": "15 lei",
+            "online": "12.5 lei"
+          },
+          "reduced_75_percent": {
+            "box_office": "7.5 lei",
+            "online": "6.25 lei"
+          },
+          "free_ticket": {
+            "box_office": "0 lei",
+            "online": "0 lei"
+          }
+        }
+      },
+      "palace_visit_ticket_all_4_museums": {
+        "description": "This ticket grants access to all 4 museums in the Palace of Culture: Moldavia's History Museum, Art Museum, Ethnographic Museum of Moldavia, and Ștefan Procopiu Science and Technique Museum.",
+        "prices": {
+          "full_ticket": {
+            "box_office": "100 lei",
+            "online": "90 lei"
+          },
+          "reduced_50_percent": {
+            "box_office": "50 lei",
+            "online": "45 lei"
+          },
+          "reduced_75_percent": {
+            "box_office": "25 lei",
+            "online": "22.5 lei"
+          },
+          "free_ticket": {
+            "box_office": "0 lei",
+            "online": "0 lei"
+          }
+        }
+      },
+      "clock_tower_visit_ticket": {
+        "name": "Clock Tower Visit Ticket (Palace of Culture)",
+        "prices": {
+          "single_price": {
+            "box_office": "35 lei",
+            "online": "30 lei"
+          }
+        }
+      },
+      "representative_halls_tour": {
+        "name": "Tour: Honor Hall | Voivodes' Room | Henri Coandă Room",
+        "description": "Representative halls of the Palace of Culture.",
+        "availability": "Valid daily between 09:00 and 22:00.",
+        "purchase": {
+          "box_office": "Not available",
+          "online_only": true,
+          "online_note": "Available online via Muzeu.ro."
+        },
+        "prices": {
+          "single_price": {
+            "box_office": "—",
+            "online": "20 lei"
+          }
+        }
+      },
+      "representative_halls_tour_guided": {
+        "name": "Guided tour: Honor Hall | Voivodes' Room | Henri Coandă Room",
+        "description": "Representative halls of the Palace of Culture (with guidance).",
+        "schedule": "Daily at 11:00, 13:00, 15:00.",
+        "purchase": {
+          "box_office": "Not available",
+          "online_only": true,
+          "online_note": "Available online via Muzeu.ro."
+        },
+        "prices": {
+          "single_price": {
+            "box_office": "—",
+            "online": "35 lei"
+          }
+        }
+      },
+      "museum_guiding_fee_per_museum_per_group": {
+        "description": "Guidance in museums is offered on request for groups of up to 30 people. Larger groups are split into smaller groups and pay accordingly.",
+        "prices": {
+          "box_office": "100 lei",
+          "online": "90 lei"
+        },
+        "foreign_language_guidance": {
+          "available_with_appointment": true,
+          "phone": "+40 232 275 979 ext. 129"
+        },
+        "important_note": "Guidance is provided exclusively by the institution's specialized staff."
+      },
+      "audio_guide_rental": {
+        "available": true,
+        "languages": ["Romanian", "English"],
+        "price": "15 lei",
+        "payment": "Paid at the ticket office.",
+        "pickup_return": "Souvenir shop / ticket office."
+      }
+    },
     "history": {
       "previous_building": "Built on the location of the medieval Princely Court of Moldavia (from 1434)",
       "former_names": ["Princely Palace of Moldavia", "Administrative Palace"],

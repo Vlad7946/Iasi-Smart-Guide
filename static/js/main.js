@@ -103,6 +103,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const result = await loadPalaceData();
     if (!result) return;
     palaceData = result.palaceData;
+    // Expose to UI web components that don't have access to this module scope.
+    window.palaceData = palaceData;
     allRooms = result.allRooms;
     const sidebar = document.querySelector("sidebar-element");
     if (sidebar) {
