@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=1.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}?v=1.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=4.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=4.1">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-profile.css') }}?v=6.1">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/profile-pro.css') }}?v=2.0">
 </head>
@@ -41,8 +41,8 @@
                 <p class="auth-brand-logo">Iași Smart Guide</p>
                 <div class="auth-brand-main">
                     <h1 id="authBrandTitle">Your cultural companion in Iași</h1>
-                    <p class="auth-brand-text">Sign in to sync your visitor profile across devices, or continue as a guest and explore the Palace of Culture, transport routes, and exhibitions.</p>
-                    <p class="auth-brand-text">Personalized recommendations and AI guides adapt to your interests and visit duration.</p>
+                    <p id="authBrandText1" class="auth-brand-text">Sign in to sync your visitor profile across devices, or continue as a guest and explore the Palace of Culture, transport routes, and exhibitions.</p>
+                    <p id="authBrandText2" class="auth-brand-text">Personalized recommendations and AI guides adapt to your interests and visit duration.</p>
                 </div>
                 <p class="auth-brand-footer">Palace of Culture · Iași, Romania</p>
             </aside>
@@ -59,7 +59,7 @@
                         <div class="auth-name-slot">
                             <div class="auth-field auth-field-name">
                                 <label for="authDisplayName">Full name</label>
-                                <input type="text" id="authDisplayName" class="auth-input" placeholder="e.g. Maria Popescu" maxlength="80" autocomplete="name" />
+                                <input type="text" id="authDisplayName" class="auth-input" placeholder="e.g. John Collins" maxlength="80" autocomplete="name" />
                             </div>
                         </div>
                         <div class="auth-field">
@@ -196,7 +196,7 @@
                             <div class="profile-pro-form-grid">
                                 <div class="profile-pro-field">
                                     <label for="profileName">Full name</label>
-                                    <input type="text" id="profileName" class="profile-pro-input" placeholder="e.g. Maria Popescu" maxlength="80" autocomplete="name" />
+                                    <input type="text" id="profileName" class="profile-pro-input" placeholder="e.g. John Collins" maxlength="80" autocomplete="name" />
                                 </div>
                                 <div class="profile-pro-field">
                                     <label for="visitDuration">Planned visit length</label>
@@ -270,7 +270,6 @@
                     subtitle="Explore Iași's Cultural Landmark">
                 <toggle-menu-button></toggle-menu-button>
                 <reload-button></reload-button>
-                <info-button></info-button>
                 <back-to-menu-button></back-to-menu-button>
             </banner-element>
             <sidebar-element data-state="closed">
@@ -294,7 +293,6 @@
                     subtitle="Iași Transport Routes & Schedules">
                 <toggle-menu-button></toggle-menu-button>
                 <reload-button></reload-button>
-                <info-button></info-button>
                 <back-to-menu-button></back-to-menu-button>
             </banner-element>
             <transport-sidebar-element data-state="closed">
@@ -304,7 +302,6 @@
             </transport-sidebar-element>
             <transport-guide>
                 <chat-input></chat-input>
-                <default-message></default-message>
             </transport-guide>
         </main>
         <div class="background"></div>
@@ -318,7 +315,6 @@
                     subtitle="Current & Upcoming Events">
                 <toggle-menu-button></toggle-menu-button>
                 <reload-button></reload-button>
-                <info-button></info-button>
                 <back-to-menu-button></back-to-menu-button>
             </banner-element>
             <exhibitions-sidebar-element data-state="closed">
@@ -328,7 +324,6 @@
             </exhibitions-sidebar-element>
             <exhibitions-guide>
                 <chat-input></chat-input>
-                <default-message></default-message>
             </exhibitions-guide>
         </main>
         <div class="background"></div>
@@ -354,12 +349,6 @@
     <template id="toggle-menu-template">
         <button class="icon-btn" id="menuBtn" title="Toggle Menu">
                 <i class="fas fa-bars"></i>
-        </button>
-    </template>
-
-    <template id="info-button-template">
-        <button class="icon-btn" id="infoBtn" title="Palace Information">
-            <i class="fas fa-info-circle"></i>
         </button>
     </template>
 
@@ -582,36 +571,36 @@
     </template>
 
     <template id="default-message-template">
-        <div class="message assistant-message">
+        <div class="message assistant-message welcome-banner">
             <div class="message-content">
                 <p class="message-title">Welcome to Your Private Tour</p>
-                <p>I'm your personal guide to the Palace of Culture. Select a room from the sidebar to explore, or ask me anything about the palace—from Moldavian culture to architecture, food recommendations, and accessibility information.</p>
+                <p>I'm your personal guide to the Palace of Culture. Explore rooms in the sidebar, or ask me anything about the palace—from Moldavian culture to architecture, food recommendations, and accessibility information.</p>
                 <div class="welcome-tips">
-                    <p><strong>Getting Started:</strong> Click any room in the sidebar, or type your question below.</p>
+                    <p><strong>Getting Started:</strong> Type your question below.</p>
                 </div>
             </div>
         </div>
     </template>
 
     <template id="transport-default-message-template">
-        <div class="message assistant-message">
+        <div class="message assistant-message welcome-banner">
             <div class="message-content">
                 <p class="message-title">Welcome to Transport Guide</p>
                 <p>I'm your personal transportation expert for Iași. Ask me about specific routes, bus and tram schedules, fares, how to reach major destinations, or any questions about public transportation in our city.</p>
                 <div class="welcome-tips">
-                    <p><strong>Getting Started:</strong> Ask me about routes to the airport, specific bus or tram lines, or type your transportation question below.</p>
+                    <p><strong>Getting Started:</strong> Ask about routes, schedules, or fares below.</p>
                 </div>
             </div>
         </div>
     </template>
 
     <template id="exhibitions-default-message-template">
-        <div class="message assistant-message">
+        <div class="message assistant-message welcome-banner">
             <div class="message-content">
                 <p class="message-title">Welcome to Temporary Exhibitions Guide</p>
-                <p>Discover past, current and upcoming exhibitions at Palatul Culturii. Select an exhibition from the sidebar for details, then ask for recommendations based on your interests.</p>
+                <p>Discover past, current and upcoming exhibitions at Palatul Culturii. Browse the sidebar, then ask for recommendations based on your interests.</p>
                 <div class="welcome-tips">
-                    <p><strong>Getting Started:</strong> Use filters like Current/Future/Past or Art/History/Science, then click any exhibition card.</p>
+                    <p><strong>Getting Started:</strong> Use filters to browse exhibitions, or ask a question below.</p>
                 </div>
             </div>
         </div>
@@ -711,7 +700,7 @@
 
         {#        </T E M P L A T E U R I>          #}
 
-    <script type="module" src="{{ url_for('static', filename='js/main.js') }}?v=4.0"></script>
+    <script type="module" src="{{ url_for('static', filename='js/main.js') }}?v=4.1"></script>
 
 </body>
 </html>

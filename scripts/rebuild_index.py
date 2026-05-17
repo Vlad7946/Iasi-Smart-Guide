@@ -69,8 +69,8 @@ AUTH_TPL = T("""
                 <p class="auth-brand-logo">Iași Smart Guide</p>
                 <[[D]] class="auth-brand-main">
                     <h1 id="authBrandTitle">Your cultural companion in Iași</h1>
-                    <p class="auth-brand-text">Sign in to sync your visitor profile across devices, or continue as a guest and explore the Palace of Culture, transport routes, and exhibitions.</p>
-                    <p class="auth-brand-text">Personalized recommendations and AI guides adapt to your interests and visit duration.</p>
+                    <p id="authBrandText1" class="auth-brand-text">Sign in to sync your visitor profile across devices, or continue as a guest and explore the Palace of Culture, transport routes, and exhibitions.</p>
+                    <p id="authBrandText2" class="auth-brand-text">Personalized recommendations and AI guides adapt to your interests and visit duration.</p>
                 </[[D]]>
                 <p class="auth-brand-footer">Palace of Culture · Iași, Romania</p>
             </aside>
@@ -87,7 +87,7 @@ AUTH_TPL = T("""
                         <[[D]] class="auth-name-slot">
                             <[[D]] class="auth-field auth-field-name">
                                 <label for="authDisplayName">Full name</label>
-                                <input type="text" id="authDisplayName" class="auth-input" placeholder="e.g. Maria Popescu" maxlength="80" autocomplete="name" />
+                                <input type="text" id="authDisplayName" class="auth-input" placeholder="e.g. John Collins" maxlength="80" autocomplete="name" />
                             </[[D]]>
                         </[[D]]>
                         <[[D]] class="auth-field">

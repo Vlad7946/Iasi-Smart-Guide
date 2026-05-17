@@ -24,17 +24,6 @@ export class RouteItem extends HTMLElement {
         }
 
         this.innerHTML = "";
-        this.addEventListener("click", () => {
-            const slot = this.closest(".routes-slot");
-            slot?.querySelectorAll(".route-item").forEach((el) => el.classList.remove("active"));
-            this.querySelector(".route-item")?.classList.add("active");
-
-            this.dispatchEvent(new CustomEvent("route-selected", {
-                detail: this.getAttribute("id"),
-                bubbles: true,
-                composed: true
-            }));
-        });
         this.appendChild(clone);
     }
 }

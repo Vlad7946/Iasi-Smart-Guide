@@ -32,12 +32,6 @@ export class RoomItem extends HTMLElement {
         }
         
         this.innerHTML = "";
-        this.addEventListener("click", () => {
-            this.dispatchEvent(new CustomEvent("room-selected", {
-                detail: this.getAttribute("id"),
-                bubbles: true
-            }));
-        });
         this.appendChild(clone);
     }
 }

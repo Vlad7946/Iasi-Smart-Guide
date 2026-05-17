@@ -16,6 +16,8 @@ export class AuthPage extends HTMLElement {
         this.cardTitle = this.querySelector('#authCardTitle');
         this.cardSubtitle = this.querySelector('#authCardSubtitle');
         this.brandTitle = this.querySelector('#authBrandTitle');
+        this.brandText1 = this.querySelector('#authBrandText1');
+        this.brandText2 = this.querySelector('#authBrandText2');
         this.mode = 'login';
 
         this.tabs.forEach(tab => {
@@ -50,6 +52,12 @@ export class AuthPage extends HTMLElement {
 
         if (mode === 'register') {
             if (this.brandTitle) this.brandTitle.textContent = 'Create your visitor account';
+            if (this.brandText1) {
+                this.brandText1.textContent = 'Register to save your profile, interests, and visit preferences across devices—or continue as a guest and explore the Palace of Culture, transport routes, and exhibitions.';
+            }
+            if (this.brandText2) {
+                this.brandText2.textContent = 'Set up once to unlock personalized recommendations and AI guides tailored to your interests and how long you are staying in Iași.';
+            }
             if (this.cardTitle) this.cardTitle.textContent = 'Register';
             if (this.cardSubtitle) {
                 this.cardSubtitle.textContent = 'Use your email and password to get started';
@@ -57,6 +65,12 @@ export class AuthPage extends HTMLElement {
             this.passwordInput?.setAttribute('autocomplete', 'new-password');
         } else {
             if (this.brandTitle) this.brandTitle.textContent = 'Sign in to explore the palace';
+            if (this.brandText1) {
+                this.brandText1.textContent = 'Sign in to sync your visitor profile across devices, or continue as a guest and explore the Palace of Culture, transport routes, and exhibitions.';
+            }
+            if (this.brandText2) {
+                this.brandText2.textContent = 'Personalized recommendations and AI guides adapt to your interests and visit duration.';
+            }
             if (this.cardTitle) this.cardTitle.textContent = 'Sign in';
             if (this.cardSubtitle) {
                 this.cardSubtitle.textContent = 'Use your email and password to continue';

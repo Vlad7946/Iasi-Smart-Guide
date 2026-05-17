@@ -20,13 +20,6 @@ export class ExhibitionItem extends HTMLElement {
         }
 
         this.innerHTML = "";
-        this.addEventListener("click", () => {
-            this.dispatchEvent(new CustomEvent("exhibition-selected", {
-                detail: this.getAttribute("id"),
-                bubbles: true,
-                composed: true
-            }));
-        });
         this.appendChild(clone);
     }
 }

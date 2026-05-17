@@ -85,7 +85,7 @@ block = f"""                            {t(d, ' class="profile-pro-avatar" id="p
                             {t(d, ' class="profile-pro-form-grid"')}
                                 {t(d, ' class="profile-pro-field"')}
                                     <label for="profileName">Full name</label>
-                                    <input type="text" id="profileName" class="profile-pro-input" placeholder="e.g. Maria Popescu" maxlength="80" autocomplete="name" />
+                                    <input type="text" id="profileName" class="profile-pro-input" placeholder="e.g. John Collins" maxlength="80" autocomplete="name" />
                                 {t(d, close=True)}
                                 {t(d, ' class="profile-pro-field"')}
                                     <label for="visitDuration">Planned visit length</label>

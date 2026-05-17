@@ -71,7 +71,7 @@ MIDDLE = r"""
                             <div class="profile-pro-form-grid">
                                 <div class="profile-pro-field">
                                     <label for="profileName">Full name</label>
-                                    <input type="text" id="profileName" class="profile-pro-input" placeholder="e.g. Maria Popescu" maxlength="80" autocomplete="name" />
+                                    <input type="text" id="profileName" class="profile-pro-input" placeholder="e.g. John Collins" maxlength="80" autocomplete="name" />
                                 </div>
                                 <div class="profile-pro-field">
                                     <label for="visitDuration">Planned visit length</label>
