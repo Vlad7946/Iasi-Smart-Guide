@@ -1,0 +1,509 @@
+{
+  "interests": [
+    {
+      "id": "history",
+      "label": "History",
+      "label_ro": "Istorie",
+      "icon": "fa-landmark",
+      "description": "Moldavian heritage, medieval rulers, archaeology",
+      "categories": ["history"],
+      "room_ids": ["history_museum", "voivodes_hall", "honor_hall", "lapidarium", "gothic_mosaic_room"],
+      "keywords": ["history", "istorie", "medieval", "voivode", "moldavia", "heritage", "archaeology", "arheologie"]
+    },
+    {
+      "id": "roman_empire",
+      "label": "Roman Empire",
+      "label_ro": "Imperiul Roman",
+      "icon": "fa-monument",
+      "description": "Roman antiquity, Dacian heritage, archaeological finds",
+      "categories": ["history"],
+      "room_ids": ["history_museum", "lapidarium"],
+      "keywords": ["roman", "rome", "imperiu", "dacia", "dacian", "antiquity", "archaeological", "lapidarium", "coins", "amphora"]
+    },
+    {
+      "id": "art",
+      "label": "Art",
+      "label_ro": "Artă",
+      "icon": "fa-palette",
+      "description": "Painting, sculpture, contemporary exhibitions",
+      "categories": ["art"],
+      "room_ids": ["art_museum", "henri_coanda_room", "glass_ceiling_room"],
+      "keywords": ["art", "arta", "painting", "pictura", "sculpture", "brancusi", "gallery", "naive"]
+    },
+    {
+      "id": "science",
+      "label": "Science & Technology",
+      "label_ro": "Știință și tehnică",
+      "icon": "fa-flask",
+      "description": "Physics, inventions, interactive science",
+      "categories": ["science"],
+      "room_ids": ["stefan_procopiu", "henri_coanda_room"],
+      "keywords": ["science", "stiinta", "technology", "tehnica", "physics", "invention", "interactive", "digital"]
+    },
+    {
+      "id": "ethnography",
+      "label": "Ethnography & Traditions",
+      "label_ro": "Etnografie și tradiții",
+      "icon": "fa-people-group",
+      "description": "Folk costumes, crafts, rural Moldavian life",
+      "categories": ["history"],
+      "room_ids": ["ethnographic_museum_1", "ethnographic_museum_2"],
+      "keywords": ["ethnographic", "etnografic", "folk", "tradition", "costume", "craft", "embroidery", "pottery"]
+    },
+    {
+      "id": "architecture",
+      "label": "Architecture",
+      "label_ro": "Arhitectură",
+      "icon": "fa-building-columns",
+      "description": "Neo-Gothic palace, halls, clock tower",
+      "categories": ["history", "art"],
+      "room_ids": ["honor_hall", "voivodes_hall", "palace_clock_tower", "watch_tower", "gothic_mosaic_room", "glass_ceiling_room"],
+      "keywords": ["architecture", "arhitectura", "gothic", "palace", "hall", "tower", "mosaic", "ceiling"]
+    },
+    {
+      "id": "music",
+      "label": "Music & Performing Arts",
+      "label_ro": "Muzică și arte spectacol",
+      "icon": "fa-music",
+      "description": "Concerts, ceremonial halls, cultural events",
+      "categories": ["art", "history"],
+      "room_ids": ["honor_hall", "voivodes_hall", "henri_coanda_room"],
+      "keywords": ["music", "muzica", "concert", "orchestra", "opera", "performance", "ceremonial", "cultural event"]
+    },
+    {
+      "id": "literature",
+      "label": "Literature & Books",
+      "label_ro": "Literatură și cărți",
+      "icon": "fa-book-open",
+      "description": "Manuscripts, rare books, Moldavian writers",
+      "categories": ["history", "art"],
+      "room_ids": ["history_museum", "art_museum"],
+      "keywords": ["literature", "literatura", "book", "carte", "manuscript", "writer", "poetry", "library", "rare books"]
+    },
+    {
+      "id": "archaeology",
+      "label": "Archaeology",
+      "label_ro": "Arheologie",
+      "icon": "fa-trowel",
+      "description": "Excavations, ancient objects, site discoveries",
+      "categories": ["history"],
+      "room_ids": ["history_museum", "lapidarium"],
+      "keywords": ["archaeology", "arheologie", "excavation", "artifact", "dig", "ancient", "site", "tomb"]
+    },
+    {
+      "id": "photography",
+      "label": "Photography",
+      "label_ro": "Fotografie",
+      "icon": "fa-camera",
+      "description": "Historic photos, visual archives, documentary images",
+      "categories": ["art", "history"],
+      "room_ids": ["history_museum", "art_museum", "ethnographic_museum_1"],
+      "keywords": ["photography", "fotografie", "photo", "archive", "documentary", "portrait", "visual"]
+    },
+    {
+      "id": "numismatics",
+      "label": "Coins & Numismatics",
+      "label_ro": "Monede și numismatică",
+      "icon": "fa-coins",
+      "description": "Ancient coins, medals, currency history",
+      "categories": ["history"],
+      "room_ids": ["history_museum", "lapidarium"],
+      "keywords": ["coin", "moneda", "numismatic", "medal", "currency", "mint", "treasure"]
+    },
+    {
+      "id": "religion",
+      "label": "Religion & Sacred Art",
+      "label_ro": "Religie și artă sacră",
+      "icon": "fa-church",
+      "description": "Icons, religious heritage, sacred objects",
+      "categories": ["history", "art"],
+      "room_ids": ["history_museum", "art_museum", "gothic_mosaic_room"],
+      "keywords": ["religion", "religie", "sacred", "icon", "church", "orthodox", "faith", "liturgical"]
+    },
+    {
+      "id": "military",
+      "label": "Military History",
+      "label_ro": "Istorie militară",
+      "icon": "fa-shield-halved",
+      "description": "Wars, uniforms, weapons, national defense",
+      "categories": ["history"],
+      "room_ids": ["history_museum", "voivodes_hall"],
+      "keywords": ["military", "militar", "war", "razboi", "army", "soldier", "weapon", "battle"]
+    },
+    {
+      "id": "royalty",
+      "label": "Royalty & Monarchy",
+      "label_ro": "Regalitate și monarhie",
+      "icon": "fa-crown",
+      "description": "Rulers, crowns, court life, dynasties",
+      "categories": ["history"],
+      "room_ids": ["voivodes_hall", "honor_hall", "history_museum"],
+      "keywords": ["royal", "regal", "crown", "coroana", "king", "queen", "voivode", "dynasty", "court"]
+    },
+    {
+      "id": "crafts",
+      "label": "Crafts & Handicrafts",
+      "label_ro": "Meșteșuguri",
+      "icon": "fa-hammer",
+      "description": "Traditional tools, weaving, woodwork, artisan skills",
+      "categories": ["history", "art"],
+      "room_ids": ["ethnographic_museum_1", "ethnographic_museum_2"],
+      "keywords": ["craft", "mesesug", "handmade", "artisan", "weaving", "woodcarving", "workshop"]
+    },
+    {
+      "id": "fashion",
+      "label": "Fashion & Textiles",
+      "label_ro": "Modă și textile",
+      "icon": "fa-shirt",
+      "description": "Traditional dress, fabrics, embroidery patterns",
+      "categories": ["art", "history"],
+      "room_ids": ["ethnographic_museum_1", "ethnographic_museum_2", "art_museum"],
+      "keywords": ["fashion", "costume", "textile", "fabric", "embroidery", "dress", "folk wear"]
+    },
+    {
+      "id": "gastronomy",
+      "label": "Food & Gastronomy",
+      "label_ro": "Gastronomie",
+      "icon": "fa-utensils",
+      "description": "Moldavian cuisine, traditions at the table",
+      "categories": ["history"],
+      "room_ids": ["ethnographic_museum_1", "ethnographic_museum_2"],
+      "keywords": ["food", "mancare", "gastronomy", "cuisine", "recipe", "wine", "traditional meal"]
+    },
+    {
+      "id": "family",
+      "label": "Family & Kids",
+      "label_ro": "Familie și copii",
+      "icon": "fa-children",
+      "description": "Family-friendly visits, learning activities",
+      "categories": ["history", "science", "art"],
+      "room_ids": ["stefan_procopiu", "ethnographic_museum_1", "art_museum"],
+      "keywords": ["family", "familie", "kids", "copii", "children", "school", "interactive", "educational"]
+    },
+    {
+      "id": "nature",
+      "label": "Nature & Environment",
+      "label_ro": "Natură și mediu",
+      "icon": "fa-leaf",
+      "description": "Landscape, biodiversity, natural heritage",
+      "categories": ["science", "history"],
+      "room_ids": ["ethnographic_museum_1", "history_museum"],
+      "keywords": ["nature", "natura", "environment", "landscape", "flora", "fauna", "ecology"]
+    },
+    {
+      "id": "jewish_heritage",
+      "label": "Jewish Heritage",
+      "label_ro": "Patrimoniu evreiesc",
+      "icon": "fa-star-of-david",
+      "description": "Jewish community history in Moldavia",
+      "categories": ["history"],
+      "room_ids": ["history_museum"],
+      "keywords": ["jewish", "evreiesc", "synagogue", "community", "heritage", "diaspora"]
+    },
+    {
+      "id": "modern_history",
+      "label": "Modern History",
+      "label_ro": "Istorie modernă",
+      "icon": "fa-clock-rotate-left",
+      "description": "19th–21st century events and society",
+      "categories": ["history"],
+      "room_ids": ["history_museum", "honor_hall"],
+      "keywords": ["modern", "contemporary", "19th", "20th", "21st", "union", "independence", "republic"]
+    },
+    {
+      "id": "folklore",
+      "label": "Folklore & Legends",
+      "label_ro": "Folclor și legende",
+      "icon": "fa-hat-wizard",
+      "description": "Myths, oral traditions, popular stories",
+      "categories": ["history"],
+      "room_ids": ["ethnographic_museum_1", "ethnographic_museum_2"],
+      "keywords": ["folklore", "folclor", "legend", "myth", "tale", "story", "oral tradition"]
+    },
+    {
+      "id": "city_iasi",
+      "label": "City of Iași",
+      "label_ro": "Orașul Iași",
+      "icon": "fa-city",
+      "description": "Urban history, landmarks, local identity",
+      "categories": ["history", "architecture"],
+      "room_ids": ["palace_clock_tower", "watch_tower", "stephen_statue", "honor_hall"],
+      "keywords": ["iasi", "city", "oras", "urban", "capital", "moldavia", "landmark", "local"]
+    },
+    {
+      "id": "horology",
+      "label": "Clocks & Horology",
+      "label_ro": "Ceasuri și orologerie",
+      "icon": "fa-clock",
+      "description": "Clock tower, timekeeping, mechanical clocks",
+      "categories": ["science", "architecture"],
+      "room_ids": ["palace_clock_tower", "watch_tower", "stefan_procopiu"],
+      "keywords": ["clock", "ceas", "tower", "horology", "time", "mechanism", "bell"]
+    },
+    {
+      "id": "engineering",
+      "label": "Engineering",
+      "label_ro": "Inginerie",
+      "icon": "fa-gears",
+      "description": "Inventions, machines, industrial progress",
+      "categories": ["science"],
+      "room_ids": ["stefan_procopiu", "henri_coanda_room"],
+      "keywords": ["engineering", "inginerie", "machine", "industrial", "invention", "mechanical"]
+    },
+    {
+      "id": "aviation",
+      "label": "Aviation",
+      "label_ro": "Aviație",
+      "icon": "fa-plane",
+      "description": "Henri Coandă, flight, aeronautics",
+      "categories": ["science"],
+      "room_ids": ["henri_coanda_room", "stefan_procopiu"],
+      "keywords": ["aviation", "aviatie", "coanda", "flight", "aircraft", "aeronautics", "jet"]
+    },
+    {
+      "id": "cinema",
+      "label": "Cinema & Media",
+      "label_ro": "Cinema și media",
+      "icon": "fa-film",
+      "description": "Film, media arts, visual culture",
+      "categories": ["art"],
+      "room_ids": ["art_museum", "henri_coanda_room"],
+      "keywords": ["cinema", "film", "movie", "media", "video", "documentary"]
+    },
+    {
+      "id": "dance",
+      "label": "Dance & Theatre",
+      "label_ro": "Dans și teatru",
+      "icon": "fa-masks-theater",
+      "description": "Performing arts, stage, choreography",
+      "categories": ["art"],
+      "room_ids": ["honor_hall", "voivodes_hall"],
+      "keywords": ["dance", "dans", "theatre", "teatru", "stage", "performance", "ballet"]
+    },
+    {
+      "id": "philosophy",
+      "label": "Philosophy & Ideas",
+      "label_ro": "Filozofie și idei",
+      "icon": "fa-brain",
+      "description": "Thinkers, intellectual history, ideas",
+      "categories": ["history", "art"],
+      "room_ids": ["history_museum"],
+      "keywords": ["philosophy", "filozofie", "ideas", "thinker", "intellectual", "enlightenment"]
+    },
+    {
+      "id": "ceramics",
+      "label": "Ceramics & Pottery",
+      "label_ro": "Ceramică și olărit",
+      "icon": "fa-jar",
+      "description": "Pottery, vessels, decorative ceramics",
+      "categories": ["art", "history"],
+      "room_ids": ["ethnographic_museum_1", "ethnographic_museum_2", "history_museum"],
+      "keywords": ["ceramic", "ceramica", "pottery", "olarit", "vessel", "clay", "pot"]
+    },
+    {
+      "id": "jewelry",
+      "label": "Jewelry & Metalwork",
+      "label_ro": "Bijuterii și metalurgie",
+      "icon": "fa-gem",
+      "description": "Ornaments, goldsmithing, precious metals",
+      "categories": ["art", "history"],
+      "room_ids": ["history_museum", "ethnographic_museum_1", "art_museum"],
+      "keywords": ["jewelry", "bijuterie", "gold", "silver", "ornament", "metalwork"]
+    },
+    {
+      "id": "maps",
+      "label": "Maps & Geography",
+      "label_ro": "Hărți și geografie",
+      "icon": "fa-map",
+      "description": "Historic maps, territories, borders",
+      "categories": ["history"],
+      "room_ids": ["history_museum"],
+      "keywords": ["map", "harta", "geography", "geografie", "territory", "border", "atlas"]
+    },
+    {
+      "id": "medieval",
+      "label": "Medieval Period",
+      "label_ro": "Evul Mediu",
+      "icon": "fa-chess-knight",
+      "description": "Middle Ages, fortresses, feudal life",
+      "categories": ["history"],
+      "room_ids": ["voivodes_hall", "gothic_mosaic_room", "history_museum"],
+      "keywords": ["medieval", "evul mediu", "middle ages", "knight", "feudal", "fortress"]
+    },
+    {
+      "id": "contemporary",
+      "label": "Contemporary Culture",
+      "label_ro": "Cultură contemporană",
+      "icon": "fa-shapes",
+      "description": "Modern artists, current exhibitions, new media",
+      "categories": ["art"],
+      "room_ids": ["art_museum", "glass_ceiling_room"],
+      "keywords": ["contemporary", "contemporan", "modern art", "current", "exhibition", "today"]
+    },
+    {
+      "id": "sculpture",
+      "label": "Sculpture",
+      "label_ro": "Sculptură",
+      "icon": "fa-cubes",
+      "description": "Statues, monuments, carved works",
+      "categories": ["art"],
+      "room_ids": ["art_museum", "stephen_statue", "lapidarium"],
+      "keywords": ["sculpture", "sculptura", "statue", "monument", "carving", "marble", "bronze"]
+    },
+    {
+      "id": "painting",
+      "label": "Painting",
+      "label_ro": "Pictură",
+      "icon": "fa-paintbrush",
+      "description": "Canvas, portraits, art movements",
+      "categories": ["art"],
+      "room_ids": ["art_museum"],
+      "keywords": ["painting", "pictura", "canvas", "portrait", "landscape", "oil", "watercolor"]
+    },
+    {
+      "id": "stained_glass",
+      "label": "Stained Glass & Mosaics",
+      "label_ro": "Vitralii și mozaicuri",
+      "icon": "fa-window-maximize",
+      "description": "Glass art, mosaic halls, decorative surfaces",
+      "categories": ["art", "architecture"],
+      "room_ids": ["gothic_mosaic_room", "glass_ceiling_room", "honor_hall"],
+      "keywords": ["stained glass", "vitraliu", "mosaic", "mozaic", "glass", "decorative"]
+    },
+    {
+      "id": "education",
+      "label": "Education & Learning",
+      "label_ro": "Educație",
+      "icon": "fa-graduation-cap",
+      "description": "Student visits, guided learning, workshops",
+      "categories": ["science", "history", "art"],
+      "room_ids": ["stefan_procopiu", "history_museum", "art_museum"],
+      "keywords": ["education", "educatie", "student", "school", "university", "learning", "workshop"]
+    },
+    {
+      "id": "accessibility",
+      "label": "Accessibility",
+      "label_ro": "Accesibilitate",
+      "icon": "fa-wheelchair",
+      "description": "Mobility, inclusive visits, practical access",
+      "categories": ["history", "science", "art"],
+      "room_ids": ["honor_hall", "history_museum"],
+      "keywords": ["accessibility", "accesibilitate", "wheelchair", "elevator", "ramp", "inclusive"]
+    },
+    {
+      "id": "commerce",
+      "label": "Trade & Commerce",
+      "label_ro": "Comerț",
+      "icon": "fa-handshake",
+      "description": "Markets, merchants, economic history",
+      "categories": ["history"],
+      "room_ids": ["history_museum", "ethnographic_museum_1"],
+      "keywords": ["trade", "comert", "commerce", "merchant", "market", "economy", "exchange"]
+    },
+    {
+      "id": "communism_era",
+      "label": "20th Century & Communism",
+      "label_ro": "Secolul XX și comunism",
+      "icon": "fa-industry",
+      "description": "Socialist era, industry, recent history",
+      "categories": ["history"],
+      "room_ids": ["history_museum"],
+      "keywords": ["communism", "comunism", "socialist", "20th century", "soviet", "industry"]
+    },
+    {
+      "id": "world_wars",
+      "label": "World Wars",
+      "label_ro": "Războaiele mondiale",
+      "icon": "fa-helmet-battle",
+      "description": "WWI, WWII, memorial heritage",
+      "categories": ["history"],
+      "room_ids": ["history_museum"],
+      "keywords": ["world war", "razboi mondial", "wwi", "wwii", "memorial", "soldier", "front"]
+    },
+    {
+      "id": "calligraphy",
+      "label": "Calligraphy & Writing",
+      "label_ro": "Caligrafie și scriere",
+      "icon": "fa-pen-fancy",
+      "description": "Scripts, documents, historic handwriting",
+      "categories": ["history", "art"],
+      "room_ids": ["history_museum", "art_museum"],
+      "keywords": ["calligraphy", "caligrafie", "manuscript", "document", "script", "writing"]
+    },
+    {
+      "id": "music_instruments",
+      "label": "Musical Instruments",
+      "label_ro": "Instrumente muzicale",
+      "icon": "fa-guitar",
+      "description": "Traditional and classical instruments",
+      "categories": ["art"],
+      "room_ids": ["ethnographic_museum_1", "honor_hall"],
+      "keywords": ["instrument", "instrumente", "violin", "flute", "folk music", "orchestra"]
+    },
+    {
+      "id": "mathematics",
+      "label": "Mathematics",
+      "label_ro": "Matematică",
+      "icon": "fa-square-root-variable",
+      "description": "Scientists, formulas, scientific discovery",
+      "categories": ["science"],
+      "room_ids": ["stefan_procopiu"],
+      "keywords": ["mathematics", "matematica", "formula", "scientist", "calculation", "theorem"]
+    },
+    {
+      "id": "medicine",
+      "label": "Medicine & Health",
+      "label_ro": "Medicină și sănătate",
+      "icon": "fa-stethoscope",
+      "description": "Medical history, public health pioneers",
+      "categories": ["science", "history"],
+      "room_ids": ["history_museum", "stefan_procopiu"],
+      "keywords": ["medicine", "medicina", "health", "doctor", "hospital", "pharmacy"]
+    },
+    {
+      "id": "law",
+      "label": "Law & Justice",
+      "label_ro": "Drept și justiție",
+      "icon": "fa-scale-balanced",
+      "description": "Legal history, institutions, rights",
+      "categories": ["history"],
+      "room_ids": ["history_museum", "honor_hall"],
+      "keywords": ["law", "drept", "justice", "justitie", "court", "legal", "constitution"]
+    },
+    {
+      "id": "diplomacy",
+      "label": "Diplomacy & Politics",
+      "label_ro": "Diplomație și politică",
+      "icon": "fa-flag",
+      "description": "Statesmen, treaties, political history",
+      "categories": ["history"],
+      "room_ids": ["honor_hall", "voivodes_hall", "history_museum"],
+      "keywords": ["diplomacy", "diplomatie", "politics", "politica", "treaty", "state", "minister"]
+    },
+    {
+      "id": "conservation",
+      "label": "Conservation & Restoration",
+      "label_ro": "Conservare și restaurare",
+      "icon": "fa-hand-holding-heart",
+      "description": "Preserving heritage, restoration work",
+      "categories": ["art", "history"],
+      "room_ids": ["art_museum", "history_museum"],
+      "keywords": ["conservation", "conservare", "restoration", "restaurare", "preserve", "heritage"]
+    },
+    {
+      "id": "night_visits",
+      "label": "Events & Night Visits",
+      "label_ro": "Evenimente și vizite de seară",
+      "icon": "fa-moon",
+      "description": "Special openings, concerts, evening tours",
+      "categories": ["art", "history"],
+      "room_ids": ["honor_hall", "palace_clock_tower"],
+      "keywords": ["night", "seara", "event", "eveniment", "concert", "special opening", "tour"]
+    }
+  ],
+  "visit_durations": [
+    { "id": "1h", "label": "About 1 hour", "label_ro": "Circa 1 oră", "max_items": 3 },
+    { "id": "2-3h", "label": "2–3 hours", "label_ro": "2–3 ore", "max_items": 5 },
+    { "id": "half-day", "label": "Half day", "label_ro": "Jumătate de zi", "max_items": 8 }
+  ]
+}

@@ -27,7 +27,7 @@ export class RoomItem extends HTMLElement {
         if (image) {
             const roomItem = clone.querySelector(".room-item");
             if (roomItem) {
-                roomItem.style.backgroundImage = `linear-gradient(rgba(255,255,255,0.5), rgba(255,255,255,0.85)), url('/static/images/${image}')`;
+                roomItem.style.backgroundImage = `url('/static/images/${image}')`;
             }
         }
         

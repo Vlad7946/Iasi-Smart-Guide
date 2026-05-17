@@ -3,26 +3,268 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iași Smart Guide</title>
+    <meta name="description" content="Iași Smart Guide — AI tours of the Palace of Culture, public transport routes, and temporary exhibitions for international visitors.">
+    <meta name="theme-color" content="#3d5f7c">
+    <meta property="og:title" content="Iași Smart Guide">
+    <meta property="og:description" content="AI-guided tours of the Palace of Culture, transport routes, and exhibitions for international visitors.">
+    <meta property="og:type" content="website">
+    <title>Iași Smart Guide · Palace of Culture</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=TASA+Orbiter:wght@400..800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-<script type="module">
-    console.log("MODULE INLINE WORKS");
-</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=TASA+Orbiter:wght@400..800&display=swap" rel="stylesheet">
-
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}?v=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=4.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-profile.css') }}?v=6.1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile-pro.css') }}?v=2.0">
 </head>
 <body>
+    <!-- AUTH VIEW -->
+    <div class="app-view" id="authView">
+        <auth-page></auth-page>
+    </div>
+
     <!-- MAIN MENU VIEW -->
-    <div class="app-view" id="mainMenuView">
+    <div class="app-view hidden" id="mainMenuView">
         <main-menu></main-menu>
     </div>
 
+    <!-- PROFILE VIEW -->
+    <div class="app-view hidden" id="profileView">
+        <profile-page></profile-page>
+    </div>
+
+    <template id="auth-page-template">
+        <div class="auth-shell auth-shell-pro">
+            <aside class="auth-brand">
+                <p class="auth-brand-logo">Iași Smart Guide</p>
+                <div class="auth-brand-main">
+                    <h1 id="authBrandTitle">Your cultural companion in Iași</h1>
+                    <p class="auth-brand-text">Sign in to sync your visitor profile across devices, or continue as a guest and explore the Palace of Culture, transport routes, and exhibitions.</p>
+                    <p class="auth-brand-text">Personalized recommendations and AI guides adapt to your interests and visit duration.</p>
+                </div>
+                <p class="auth-brand-footer">Palace of Culture · Iași, Romania</p>
+            </aside>
+            <div class="auth-panel">
+                <div class="auth-form-wrap">
+                    <h2 id="authCardTitle" class="auth-form-title">Sign in</h2>
+                    <p id="authCardSubtitle" class="auth-form-subtitle">Use your email and password to continue</p>
+                    <div class="auth-tabs" role="tablist">
+                        <button type="button" class="auth-tab active" data-mode="login" role="tab">Sign in</button>
+                        <button type="button" class="auth-tab" data-mode="register" role="tab">Register</button>
+                    </div>
+                    <div id="authError" class="auth-error" role="alert"></div>
+                    <form id="authForm" novalidate>
+                        <div class="auth-name-slot">
+                            <div class="auth-field auth-field-name">
+                                <label for="authDisplayName">Full name</label>
+                                <input type="text" id="authDisplayName" class="auth-input" placeholder="e.g. Maria Popescu" maxlength="80" autocomplete="name" />
+                            </div>
+                        </div>
+                        <div class="auth-field">
+                            <label for="authEmail">Email</label>
+                            <input type="email" id="authEmail" class="auth-input" placeholder="name@email.com" required autocomplete="email" />
+                        </div>
+                        <div class="auth-field">
+                            <label for="authPassword">Password</label>
+                            <input type="password" id="authPassword" class="auth-input" placeholder="At least 6 characters" required autocomplete="current-password" minlength="6" />
+                        </div>
+                        <button type="submit" id="authSubmitBtn" class="btn-auth-continue">Continue</button>
+                    </form>
+                    <div class="auth-form-links">
+                        <button type="button" class="auth-link-muted btn-guest">← Continue as guest</button>
+                        <a href="#" class="auth-link-muted auth-link-profile">Set up visitor profile →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+
+    <template id="profile-page-template">
+        <div class="profile-pro">
+            <header class="profile-pro-nav">
+                <div class="profile-pro-nav-start">
+                    <button type="button" class="profile-pro-icon-btn btn-back-nav" title="Back" aria-label="Back">
+                        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                    </button>
+                    <a class="profile-pro-brand" href="#" onclick="return false" aria-label="Iași Smart Guide">
+                        <span class="profile-pro-brand-mark">ISG</span>
+                        <span class="profile-pro-brand-text">Iași Smart Guide</span>
+                    </a>
+                </div>
+                <div class="profile-pro-nav-actions">
+                    <button type="button" class="profile-pro-btn profile-pro-btn-ghost btn-continue-guides">
+                        <i class="fas fa-compass" aria-hidden="true"></i>
+                        <span>Explore guides</span>
+                    </button>
+                    <button type="button" class="profile-pro-btn profile-pro-btn-ghost btn-reset-profile" id="resetProfileBtn">
+                        <i class="fas fa-rotate-left" aria-hidden="true"></i>
+                        <span>Reset</span>
+                    </button>
+                    <button type="button" class="profile-pro-btn profile-pro-btn-primary" id="saveProfileBtn">
+                        <i class="fas fa-check" aria-hidden="true"></i>
+                        <span>Save changes</span>
+                    </button>
+                </div>
+            </header>
+
+            <div id="resetConfirmBar" class="profile-reset-confirm hidden" role="alertdialog" aria-labelledby="resetConfirmTitle" aria-modal="true">
+                <div class="profile-reset-confirm-text">
+                    <strong id="resetConfirmTitle">Reset your visitor profile?</strong>
+                    <p>This clears your display name, interests, visit duration, and profile strength.</p>
+                </div>
+                <div class="profile-reset-confirm-actions">
+                    <button type="button" class="profile-pro-btn profile-pro-btn-ghost" id="resetConfirmCancel">Cancel</button>
+                    <button type="button" class="profile-pro-btn profile-pro-btn-primary" id="resetConfirmOk">
+                        <i class="fas fa-rotate-left" aria-hidden="true"></i>
+                        <span>Reset profile</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="profile-pro-page">
+                <section class="profile-pro-hero">
+                    <div class="profile-pro-hero-main">
+                        <div class="profile-pro-avatar-wrap">
+
+                            <div class="profile-pro-avatar" id="profileAvatarLg">V</div>
+                            <span class="profile-pro-avatar-status" id="profileAccountBadge">Guest</span>
+                        </div>
+                        <div class="profile-pro-hero-text">
+                            <p class="profile-pro-eyebrow">Your visitor account</p>
+                            <h1 class="profile-pro-name" id="profileUserName">Visitor</h1>
+                            <p class="profile-pro-email" id="profileUserEmail">Guest mode — saved locally on this device</p>
+                        </div>
+                    </div>
+                    <div class="profile-pro-hero-metrics">
+                        <div class="profile-pro-ring" aria-label="Profile completion">
+                            <svg viewBox="0 0 120 120" class="profile-pro-ring-svg" role="img" aria-hidden="true">
+                                <circle class="profile-pro-ring-track" cx="60" cy="60" r="52"></circle>
+                                <circle class="profile-pro-ring-progress" id="profileCompletionRing" cx="60" cy="60" r="52"></circle>
+                            </svg>
+                            <div class="profile-pro-ring-label">
+                                <strong id="profileCompletionPct">0%</strong>
+                                <span>Complete</span>
+                            </div>
+                        </div>
+                        <div class="profile-pro-metric-cards">
+                            <article class="profile-pro-metric">
+                                <i class="fas fa-heart" aria-hidden="true"></i>
+                                <div>
+                                    <span class="profile-pro-metric-label">Interests</span>
+                                    <span class="profile-pro-metric-value" id="statInterests">None</span>
+                                </div>
+                            </article>
+                            <article class="profile-pro-metric">
+                                <i class="fas fa-clock" aria-hidden="true"></i>
+                                <div>
+                                    <span class="profile-pro-metric-label">Visit duration</span>
+                                    <span class="profile-pro-metric-value" id="statDuration">Not set</span>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+                </section>
+
+                <main class="profile-pro-layout">
+                    <aside class="profile-pro-aside">
+                        <div class="profile-pro-tip-card">
+                            <h3><i class="fas fa-lightbulb" aria-hidden="true"></i> How it works</h3>
+                            <ol>
+                                <li>Add your name and how long you are staying.</li>
+                                <li>Pick topics you care about — we use them across all guides.</li>
+                                <li>Save once; chat assistants and recommendations update instantly.</li>
+                            </ol>
+                        </div>
+                        <div class="profile-pro-tip-card profile-pro-tip-card-muted">
+                            <h3><i class="fas fa-shield-halved" aria-hidden="true"></i> Privacy</h3>
+                            <p>Your preferences sync to your account when signed in. Guests keep data on this browser only.</p>
+                        </div>
+                    </aside>
+
+                    <div class="profile-pro-content">
+                        <section class="profile-pro-card">
+                            <header class="profile-pro-card-head">
+                                <span class="profile-pro-step">1</span>
+                                <div>
+                                    <h2>Personal details</h2>
+                                    <p>Shown in greetings and used to personalize your museum visit plan.</p>
+                                </div>
+                            </header>
+                            <div class="profile-pro-form-grid">
+                                <div class="profile-pro-field">
+                                    <label for="profileName">Full name</label>
+                                    <input type="text" id="profileName" class="profile-pro-input" placeholder="e.g. Maria Popescu" maxlength="80" autocomplete="name" />
+                                </div>
+                                <div class="profile-pro-field">
+                                    <label for="visitDuration">Planned visit length</label>
+                                    <select id="visitDuration" class="profile-pro-select" title="Visit duration"></select>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="profile-pro-card">
+                            <header class="profile-pro-card-head">
+                                <span class="profile-pro-step">2</span>
+                                <div>
+                                    <h2>Interests &amp; topics</h2>
+                                    <p>Choose everything that excites you — we will match exhibitions and palace rooms.</p>
+                                </div>
+                            </header>
+                            <div class="profile-pro-interest-toolbar">
+                                <div class="profile-pro-search-wrap">
+                                    <i class="fas fa-search" aria-hidden="true"></i>
+                                    <input type="search" id="interestSearch" class="profile-pro-search" placeholder="Search interests…" autocomplete="off" />
+                                </div>
+                                <span class="profile-pro-selected-pill" id="interestSelectedCount">0 selected</span>
+                            </div>
+                            <div id="interestsGrid" class="profile-interests-grid"></div>
+                        </section>
+
+                        <div id="emptyRecommendations" class="profile-pro-card profile-pro-empty">
+                            <div class="profile-pro-empty-visual" aria-hidden="true">
+                                <i class="fas fa-wand-magic-sparkles"></i>
+                            </div>
+                            <h3>Your curated picks appear here</h3>
+                            <p>Save your profile with at least one interest to unlock exhibition and room recommendations tailored to you.</p>
+                        </div>
+
+                        <section id="recommendationsSection" class="profile-pro-card hidden">
+                            <header class="profile-pro-card-head">
+                                <span class="profile-pro-step">3</span>
+                                <div>
+                                    <h2>Curated for you</h2>
+                                    <p>Hand-picked from the Palace of Culture based on your profile.</p>
+                                </div>
+                            </header>
+                            <h3 class="profile-rec-group-title">Temporary exhibitions</h3>
+                            <div id="recExhibitions" class="profile-rec-grid"></div>
+                            <h3 class="profile-rec-group-title">Palace rooms &amp; museums</h3>
+                            <div id="recRooms" class="profile-rec-grid"></div>
+                        </section>
+                    </div>
+                </main>
+
+                <footer class="profile-pro-footer">
+                    <p>© Iași Smart Guide · Palace of Culture visitor experience</p>
+                </footer>
+            </div>
+
+            <div class="profile-pro-mobile-bar">
+                <button type="button" class="profile-pro-btn profile-pro-btn-primary profile-pro-btn-block" id="saveProfileBtnMobile">
+                    <i class="fas fa-check" aria-hidden="true"></i>
+                    <span>Save changes</span>
+                </button>
+            </div>
+
+        </div>
+    </template>
+
     <!-- PALACE GUIDE VIEW -->
     <div class="app-view hidden" id="palaceGuideView">
-        <main class="app-container gradient-background" data-sidebar-state="closed">
+        <main class="app-container gradient-background theme-navy" data-sidebar-state="closed">
             <banner-element
                     title="Palace of Culture"
                     subtitle="Explore Iași's Cultural Landmark">
@@ -46,7 +288,7 @@
 
     <!-- TRANSPORT GUIDE VIEW -->
     <div class="app-view hidden" id="transportGuideView">
-        <main class="app-container gradient-background" data-sidebar-state="closed">
+        <main class="app-container gradient-background theme-navy" data-sidebar-state="closed">
             <banner-element
                     title="Public Transportation"
                     subtitle="Iași Transport Routes & Schedules">
@@ -70,7 +312,7 @@
 
     <!-- EXHIBITIONS GUIDE VIEW -->
     <div class="app-view hidden" id="exhibitionsGuideView">
-        <main class="app-container gradient-background" data-sidebar-state="closed">
+        <main class="app-container gradient-background theme-navy" data-sidebar-state="closed">
             <banner-element
                     title="Temporary Exhibitions"
                     subtitle="Current & Upcoming Events">
@@ -211,15 +453,25 @@
         </span>
     </template>
 
+    
     <template id="route-item-template">
         <div class="route-item">
-            <div class="route-number"></div>
-            <div class="route-content">
+            <div class="route-badge">
+                <span class="route-number"></span>
+            </div>
+            <div class="route-body">
                 <div class="route-name"></div>
-                <div class="route-type"></div>
+                <div class="route-meta">
+                    <span class="route-type-badge">
+                        <i class="route-type-icon" aria-hidden="true"></i>
+                        <span class="route-type-label"></span>
+                    </span>
+                </div>
             </div>
         </div>
     </template>
+
+
 
     <template id="room-item-template">
         <div class="room-item">
@@ -377,48 +629,79 @@
         </div>
     </template>
 
+    
     <template id="main-menu-template">
-        <div class="main-menu-container">
-            <div class="menu-header">
-                <h1 class="menu-title">Iași Smart Guide</h1>
-                <p class="menu-subtitle">Explore Iași's Cultural Heritage</p>
-            </div>
-            <div class="menu-cards">
-                <button class="menu-card btn-palace-guide">
-                    <div class="card-icon">
-                        <i class="fas fa-chess-rook"></i>
-                    </div>
-                    <h2 class="card-title">Palace of Culture</h2>
-                    <p class="card-description">Virtual tour guide with detailed room information, exhibitions, and cultural insights</p>
-                    <div class="card-arrow">
-                        <i class="fas fa-chevron-right"></i>
-                    </div>
-                </button>
-
-                <button class="menu-card btn-transport-guide">
-                    <div class="card-icon">
-                        <i class="fas fa-bus"></i>
-                    </div>
-                    <h2 class="card-title">Public Transportation</h2>
-                    <p class="card-description">Complete routes, schedules, and transport information for trams and buses in Iași</p>
-                    <div class="card-arrow">
-                        <i class="fas fa-chevron-right"></i>
-                    </div>
-                </button>
-
-                <button class="menu-card btn-exhibitions-guide">
-                    <div class="card-icon">
-                        <i class="fas fa-palette"></i>
-                    </div>
-                    <h2 class="card-title">Temporary Exhibitions</h2>
-                    <p class="card-description">Discover current and upcoming exhibitions at the Palace of Culture</p>
-                    <div class="card-arrow">
-                        <i class="fas fa-chevron-right"></i>
-                    </div>
-                </button>
-            </div>
+        <div class="menu-pro">
+            <header class="menu-pro-header">
+                <div class="menu-pro-header-actions">
+                    <p id="menuUserGreeting" class="menu-pro-user hidden"></p>
+                    <button type="button" class="menu-pro-btn menu-pro-btn-ghost btn-menu-profile">
+                        <i class="fas fa-user" aria-hidden="true"></i>
+                        <span>My profile</span>
+                    </button>
+                    <button type="button" class="menu-pro-btn menu-pro-btn-ghost btn-back-sign-in">
+                        <i class="fas fa-right-to-bracket" aria-hidden="true"></i>
+                        <span>Sign in</span>
+                    </button>
+                    <button type="button" class="menu-pro-btn menu-pro-btn-ghost btn-menu-logout hidden" id="menuLogoutBtn">
+                        <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+                        <span>Sign out</span>
+                    </button>
+                </div>
+            </header>
+            <main class="menu-pro-main">
+                <div class="menu-pro-hero">
+                    <span class="menu-pro-badge">Visitor hub</span>
+                    <h1 class="menu-pro-title">Plan your visit to the Palace of Culture</h1>
+                    <p class="menu-pro-subtitle">Explore Iași's cultural heritage with AI-guided tours, personalized recommendations, and live transport information.</p>
+                </div>
+                <div class="menu-pro-grid">
+                    <button type="button" class="menu-pro-card btn-palace-guide">
+                        <div class="menu-pro-card-icon"><i class="fas fa-landmark" aria-hidden="true"></i></div>
+                        <div class="menu-pro-card-body">
+                            <span class="menu-pro-card-tag">Guide</span>
+                            <h2>Palace of Culture</h2>
+                            <p>Rooms, museums, history, and architecture with your AI tour guide.</p>
+                            <span class="menu-pro-card-cta">Open guide <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                        </div>
+                    </button>
+                    <button type="button" class="menu-pro-card btn-transport-guide">
+                        <div class="menu-pro-card-icon"><i class="fas fa-bus" aria-hidden="true"></i></div>
+                        <div class="menu-pro-card-body">
+                            <span class="menu-pro-card-tag">Transport</span>
+                            <h2>Public transportation</h2>
+                            <p>Tram and bus routes, schedules, and fares across Iași.</p>
+                            <span class="menu-pro-card-cta">Open guide <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                        </div>
+                    </button>
+                    <button type="button" class="menu-pro-card btn-exhibitions-guide">
+                        <div class="menu-pro-card-icon"><i class="fas fa-palette" aria-hidden="true"></i></div>
+                        <div class="menu-pro-card-body">
+                            <span class="menu-pro-card-tag">Exhibitions</span>
+                            <h2>Temporary exhibitions</h2>
+                            <p>Current, upcoming, and past shows at the palace.</p>
+                            <span class="menu-pro-card-cta">Open guide <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                        </div>
+                    </button>
+                    <button type="button" class="menu-pro-card btn-menu-profile">
+                        <div class="menu-pro-card-icon menu-pro-card-icon-profile"><i class="fas fa-sliders" aria-hidden="true"></i></div>
+                        <div class="menu-pro-card-body">
+                            <span class="menu-pro-card-tag">Profile</span>
+                            <h2>Your visit plan</h2>
+                            <p>Set interests and duration for personalized recommendations.</p>
+                            <span class="menu-pro-card-cta">Open profile <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                        </div>
+                    </button>
+                </div>
+            </main>
+            <footer class="menu-pro-footer">
+                <p>© Iași Smart Guide · Cultural heritage for international visitors</p>
+            </footer>
         </div>
     </template>
+
+
+
 
     <template id="back-to-menu-button-template">
         <button class="icon-btn back-to-menu-btn" id="backBtn" title="Back to Menu">
@@ -428,7 +711,7 @@
 
         {#        </T E M P L A T E U R I>          #}
 
-    <script type="module" src="{{ url_for('static', filename='js/main.js') }}?v=2.1"></script>
+    <script type="module" src="{{ url_for('static', filename='js/main.js') }}?v=4.0"></script>
 
 </body>
 </html>

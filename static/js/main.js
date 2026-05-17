@@ -38,6 +38,11 @@ import '/static/js/components/sidebar/SidebarFilter.js';
 import '/static/js/components/sidebar/RoomItem.js';
 import '/static/js/components/sidebar/CloseSidebarButton.js';
 import '/static/js/util/open_close_sidebar.js';
+import '/static/js/components/ProfilePage.js';
+import '/static/js/components/AuthPage.js';
+import { getProfileForApi, loadProfile, hasProfileInterests } from './profile.js';
+import { fetchRecommendations } from './recommendations.js';
+import { fetchSession, canAccessApp, logout, isAuthenticated, getCurrentUser } from './auth.js';
 
 // Navigation state
 let currentSection = 'main-menu';
@@ -60,10 +65,25 @@ function navigateToSection(section) {
             document.getElementById('exhibitionsGuideView').classList.remove('hidden');
             currentSection = 'exhibitions-guide';
             break;
+        case 'profile':
+            document.getElementById('profileView').classList.remove('hidden');
+            currentSection = 'profile';
+            break;
+        case 'auth':
+            document.getElementById('authView').classList.remove('hidden');
+            currentSection = 'auth';
+            break;
         default:
             document.getElementById('mainMenuView').classList.remove('hidden');
             currentSection = 'main-menu';
     }
+    updateMenuAuthUI();
+}
+
+function updateMenuAuthUI() {
+    const logoutBtn = document.getElementById('menuLogoutBtn');
+    if (!logoutBtn) return;
+    logoutBtn.classList.toggle('hidden', !isAuthenticated());
 }
 
 /**
@@ -138,14 +158,26 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     console.log('App ready!');
-    
-    // Show main menu on startup
-    navigateToSection('main-menu');
+
+    await fetchSession();
+    if (canAccessApp()) {
+        navigateToSection('main-menu');
+    } else {
+        navigateToSection('auth');
+    }
+});
+
+document.addEventListener('auth-changed', () => {
+    updateMenuAuthUI();
 });
 
 // Navigation event listener
 document.addEventListener('navigate', async (e) => {
     const section = e.detail?.section;
+    if (section && section !== 'auth' && section !== 'profile' && !canAccessApp()) {
+        navigateToSection('auth');
+        return;
+    }
     if (section) {
         if (section === 'palace-guide' && palaceData) {
             // Set guide context on backend
@@ -170,7 +202,27 @@ document.addEventListener('navigate', async (e) => {
             });
         }
         navigateToSection(section);
+
+        const highlightId = e.detail?.highlightId;
+        const highlightType = e.detail?.highlightType;
+        if (highlightId && highlightType === 'room' && section === 'palace-guide') {
+            setTimeout(() => {
+                document.dispatchEvent(new CustomEvent('room-selected', { detail: highlightId }));
+            }, 300);
+        }
+        if (highlightId && highlightType === 'exhibition' && section === 'exhibitions-guide') {
+            setTimeout(() => {
+                document.dispatchEvent(new CustomEvent('exhibition-selected', { detail: highlightId }));
+            }, 300);
+        }
     }
+});
+
+document.addEventListener('profile-updated', async () => {
+    if (!hasProfileInterests()) return;
+    const profile = loadProfile();
+    const recs = await fetchRecommendations(profile, allRooms, allExhibitions);
+    window.lastRecommendations = recs;
 });
 
 document.addEventListener("room-selected", (e) => {
@@ -248,10 +300,14 @@ document.addEventListener("chat-submit", async (e) => {
     conversation.push({ role: "user", content: message });
     chat.addMessage("user", message);
     try {
+        const payload = { message };
+        const profile = getProfileForApi();
+        if (profile) payload.profile = profile;
+
         const res = await fetch('/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message })
+            body: JSON.stringify(payload)
         });
         const data = await res.json();
         const reply = data.response || "No response";
@@ -427,7 +483,7 @@ function buildRouteInfoMessage(route) {
             </div>
             <div style="display: flex; gap: 0.3rem; flex-wrap: wrap; margin-bottom: 0.3rem;">
                 <span style="background: rgba(184, 134, 11, 0.12); color: #7a5a05; padding: 0.1rem 0.4rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600;">${safeType}</span>
-                ${route.type === 'circular' ? '<span style="background: #e3f2fd; color: #1976d2; padding: 0.1rem 0.4rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600;">Circular</span>' : ''}
+                ${route.routeShape === 'circular' ? '<span style="background: #e3f2fd; color: #1976d2; padding: 0.1rem 0.4rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600;">Circular</span>' : ''}
             </div>
     `;
 
@@ -508,7 +564,7 @@ function buildExhibitionInfoMessage(exhibition) {
     const safeCategory = escapeHtml(formatType(exhibition.category || 'general'));
     const safeStatus = escapeHtml(formatType(exhibition.status || 'current'));
     const safeDescription = escapeHtml(exhibition.short_description || 'No description available.');
-    const safeLocation = escapeHtml(exhibition.location || 'Palatul Culturii, Iasi');
+    const safeLocation = escapeHtml(exhibition.location || 'Palace of Culture, Iasi');
     const safeSource = escapeHtml(exhibition.source_url || '');
     const period = `${formatDate(exhibition.start_date)} - ${formatDate(exhibition.end_date)}`;
 
@@ -545,7 +601,7 @@ function formatDate(dateValue) {
     if (!dateValue) return 'N/A';
     const date = new Date(dateValue);
     if (Number.isNaN(date.getTime())) return dateValue;
-    return date.toLocaleDateString('ro-RO', {
+    return date.toLocaleDateString('en-US', {
         year: 'numeric',
         month: 'short',
         day: 'numeric'

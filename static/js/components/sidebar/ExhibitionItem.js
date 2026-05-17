@@ -16,7 +16,7 @@ export class ExhibitionItem extends HTMLElement {
         if (imageUrl) {
             const card = clone.querySelector(".exhibition-item");
             const safeImageUrl = encodeURI(imageUrl);
-            card.style.backgroundImage = `linear-gradient(rgba(255,255,255,0.5), rgba(255,255,255,0.85)), url('${safeImageUrl}')`;
+            card.style.backgroundImage = `url('${safeImageUrl}')`;
         }
 
         this.innerHTML = "";

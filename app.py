@@ -3,12 +3,15 @@ Iași Smart Guide - Flask Backend
 Main application with DeepSeek API integration for intelligent tourist assistance
 """
 
-from flask import Flask, render_template, request, jsonify
+from flask import Flask, render_template, request, jsonify, session
 from openai import OpenAI
+from werkzeug.security import generate_password_hash, check_password_hash
 import json
 import os
+import re
 import shutil
 import tempfile
+import uuid
 from dotenv import load_dotenv
 from datetime import datetime
 
@@ -17,6 +20,12 @@ load_dotenv()
 
 app = Flask(__name__)
 app.config['JSON_SORT_KEYS'] = False
+app.secret_key = os.getenv('FLASK_SECRET_KEY', 'iasi-smart-guide-dev-secret-change-me')
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+
+USERS_FILE = 'users.json'
+EMAIL_RE = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
 
 # Initialize DeepSeek client (using OpenAI-compatible API)
 client = OpenAI(
@@ -49,12 +58,60 @@ def load_exhibitions_data():
     with open('exhibitions_data.json', 'r', encoding='utf-8') as f:
         return json.load(f)
 
+def load_interests_config():
+    """Load interest definitions for profile-based recommendations"""
+    with open('interests_config.json', 'r', encoding='utf-8') as f:
+        return json.load(f)
+
 # Global state to track current guide
 current_guide = 'palace'  # 'palace', 'transport' or 'exhibitions'
+current_user_profile = None  # Set per chat request when client sends profile
 
 # ============================================================================
 # SYSTEM PROMPTS & CONTEXT BUILDING
 # ============================================================================
+
+def build_profile_context_block(profile):
+    """Inject visitor interests and pre-computed recommendations into the system prompt"""
+    if not profile or not profile.get('interests'):
+        return ''
+
+    config = load_interests_config()
+    palace_data = load_palace_data()
+    exhibitions_data = load_exhibitions_data()
+    all_rooms = []
+    for floor in palace_data.get('floors', []):
+        all_rooms.extend(floor.get('rooms', []))
+
+    recs = compute_recommendations(profile, all_rooms, exhibitions_data.get('exhibitions', []), config)
+    interest_labels = []
+    for iid in profile.get('interests', []):
+        for item in config.get('interests', []):
+            if item.get('id') == iid:
+                interest_labels.append(item.get('label', iid))
+                break
+
+    lines = [
+        '',
+        'VISITOR PROFILE (use for personalized answers):',
+        f"Interests: {', '.join(interest_labels) or 'not specified'}",
+        f"Available time: {profile.get('visitDuration', '2-3h')}",
+    ]
+    if profile.get('displayName'):
+        lines.append(f"Visitor name: {profile['displayName']}")
+
+    if recs['exhibitions']:
+        lines.append('RECOMMENDED TEMPORARY EXHIBITIONS (prioritize these when relevant):')
+        for ex in recs['exhibitions']:
+            lines.append(f"- {ex['title']} ({ex['status']}) at {ex.get('museum', '')}: {ex.get('short_description', '')}")
+
+    if recs['rooms']:
+        lines.append('RECOMMENDED PALACE ROOMS TO VISIT:')
+        for room in recs['rooms']:
+            lines.append(f"- {room['name']} ({room.get('type', 'room')}): {room.get('description', '')[:200]}")
+
+    lines.append('When the user asks what to visit, suggest items from the lists above first.')
+    return '\n'.join(lines) + '\n'
 
 def build_system_prompt():
     """
@@ -69,6 +126,122 @@ def build_system_prompt():
         return build_exhibitions_system_prompt()
     else:
         return build_palace_system_prompt()
+
+def _normalize_text(text):
+    import unicodedata
+    text = (text or '').lower()
+    text = unicodedata.normalize('NFD', text)
+    text = ''.join(c for c in text if unicodedata.category(c) != 'Mn')
+    return ''.join(c if c.isalnum() or c.isspace() else ' ' for c in text)
+
+def _get_interest_defs(config, selected_ids):
+    interests = config.get('interests', [])
+    if not selected_ids:
+        return []
+    return [i for i in interests if i.get('id') in selected_ids]
+
+def _max_items(config, visit_duration_id):
+    for d in config.get('visit_durations', []):
+        if d.get('id') == visit_duration_id:
+            return d.get('max_items', 5)
+    return 5
+
+def _score_exhibition(exhibition, interest_defs):
+    score = 0
+    tags = exhibition.get('tags') or []
+    blob = _normalize_text(' '.join([
+        exhibition.get('title', ''),
+        exhibition.get('short_description', ''),
+        exhibition.get('museum', ''),
+        exhibition.get('category', ''),
+        ' '.join(tags),
+    ]))
+    for interest in interest_defs:
+        if interest.get('id') in tags:
+            score += 4
+        if exhibition.get('category') in (interest.get('categories') or []):
+            score += 3
+        for kw in interest.get('keywords') or []:
+            if _normalize_text(kw) in blob:
+                score += 1
+    if score > 0:
+        if exhibition.get('status') == 'current':
+            score += 5
+        elif exhibition.get('status') == 'future':
+            score += 2
+    return score
+
+def _score_room(room, interest_defs):
+    score = 0
+    blob = _normalize_text(' '.join([
+        room.get('name', ''),
+        room.get('description', ''),
+        room.get('type', ''),
+        ' '.join(room.get('highlights') or []),
+    ]))
+    for interest in interest_defs:
+        if room.get('id') in (interest.get('room_ids') or []):
+            score += 5
+        for kw in interest.get('keywords') or []:
+            if _normalize_text(kw) in blob:
+                score += 1
+    return score
+
+def _match_reason(item, interest_defs, item_type):
+    matched = []
+    for interest in interest_defs:
+        if item_type == 'room' and item.get('id') in (interest.get('room_ids') or []):
+            matched.append(interest.get('label'))
+        elif item_type == 'exhibition':
+            tags = item.get('tags') or []
+            if interest.get('id') in tags or item.get('category') in (interest.get('categories') or []):
+                matched.append(interest.get('label'))
+    unique = list(dict.fromkeys(matched))
+    if unique:
+        return f"Matched for: {', '.join(unique)}"
+    return 'Recommended based on your profile'
+
+def compute_recommendations(profile, rooms, exhibitions, config=None):
+    """Return ranked exhibitions and rooms for a visitor profile"""
+    config = config or load_interests_config()
+    interest_defs = _get_interest_defs(config, profile.get('interests') or [])
+    if not interest_defs:
+        return {'exhibitions': [], 'rooms': []}
+
+    max_items = _max_items(config, profile.get('visitDuration', '2-3h'))
+    prefer = [e for e in exhibitions if e.get('status') in ('current', 'future')]
+
+    scored_ex = sorted(
+        [{'item': e, 'score': _score_exhibition(e, interest_defs)} for e in prefer],
+        key=lambda x: x['score'],
+        reverse=True,
+    )
+    ex_results = []
+    for entry in scored_ex:
+        if entry['score'] <= 0:
+            continue
+        item = dict(entry['item'])
+        item['matchReason'] = _match_reason(item, interest_defs, 'exhibition')
+        ex_results.append(item)
+        if len(ex_results) >= max_items:
+            break
+
+    scored_rooms = sorted(
+        [{'item': r, 'score': _score_room(r, interest_defs)} for r in rooms],
+        key=lambda x: x['score'],
+        reverse=True,
+    )
+    room_results = []
+    for entry in scored_rooms:
+        if entry['score'] <= 0:
+            continue
+        item = dict(entry['item'])
+        item['matchReason'] = _match_reason(item, interest_defs, 'room')
+        room_results.append(item)
+        if len(room_results) >= max_items:
+            break
+
+    return {'exhibitions': ex_results, 'rooms': room_results}
 
 def build_palace_system_prompt():
     """
@@ -131,7 +304,7 @@ YOUR INTERACTION GUIDELINES:
 3. RESPONSE STYLE:
    - Keep responses concise (2-3 sentences typically, unless asked for details)
    - Be friendly and enthusiastic about Moldavian culture
-   - Use the user's language (Romanian or English)
+   - Reply in English (the app is for international students)
    - Always end with a helpful question: "Would you like to know anything else?"
    - DO NOT use markdown formatting, bold text (**), or any special characters in formatting
    - Write in clear, plain text sentences that are easy to read
@@ -152,6 +325,7 @@ YOUR INTERACTION GUIDELINES:
 CURRENT TIME: {datetime.now().strftime('%Y-%m-%d %H:%M')}
 
 Remember: You're talking to tourists who may be tired, confused, or overwhelmed. Be patient, helpful, and make them feel welcomed to Moldavian culture.
+{build_profile_context_block(current_user_profile)}
 """
     return system_prompt
 
@@ -227,7 +401,7 @@ YOUR INTERACTION GUIDELINES:
 5. RESPONSE STYLE:
    - Keep responses concise but complete (2-4 sentences typically)
    - Be friendly and enthusiastic about helping visitors navigate Iași
-   - Use the user's language (Romanian or English)
+   - Reply in English (the app is for international students)
    - Always end with a helpful question: "Is there anything else about our transport network?"
    - DO NOT use markdown formatting or special characters
    - Write in clear, plain text sentences
@@ -277,13 +451,14 @@ YOUR INTERACTION GUIDELINES:
 5. If an event is in the past, clearly state it already ended, then suggest similar current/future options from the list.
 6. If asked what is "best", provide 2-4 personalized options with short reasons.
 7. Keep responses concise (2-4 sentences), friendly, and practical.
-8. Use the user's language (Romanian or English).
+8. Reply in English (the app is for international students).
 9. Do not use markdown formatting. Keep plain text.
 10. End with one helpful follow-up question.
 
 CURRENT TIME: {datetime.now().strftime('%Y-%m-%d %H:%M')}
 
 Remember: You are a local cultural assistant focused on exhibitions and visitor guidance.
+{build_profile_context_block(current_user_profile)}
 """
     return system_prompt
 
@@ -394,8 +569,174 @@ def get_whisper_model():
 
 
 # ============================================================================
+# AUTHENTICATION
+# ============================================================================
+
+def load_users_data():
+    if not os.path.exists(USERS_FILE):
+        return {'users': []}
+    with open(USERS_FILE, 'r', encoding='utf-8') as f:
+        return json.load(f)
+
+def save_users_data(data):
+    with open(USERS_FILE, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+def find_user_by_email(email):
+    data = load_users_data()
+    email_lower = email.strip().lower()
+    for user in data.get('users', []):
+        if user.get('email', '').lower() == email_lower:
+            return user, data
+    return None, data
+
+def find_user_by_id(user_id):
+    data = load_users_data()
+    for user in data.get('users', []):
+        if user.get('id') == user_id:
+            return user, data
+    return None, data
+
+def default_profile():
+    return {
+        'displayName': '',
+        'interests': [],
+        'visitDuration': '',
+        'updatedAt': None,
+    }
+
+def user_public(user):
+    profile = user.get('profile') or default_profile()
+    return {
+        'id': user['id'],
+        'email': user['email'],
+        'displayName': profile.get('displayName') or user.get('display_name', ''),
+        'profile': profile,
+    }
+
+def get_session_user():
+    user_id = session.get('user_id')
+    if not user_id:
+        return None
+    user, _ = find_user_by_id(user_id)
+    return user
+
+# ============================================================================
 # FLASK ROUTES
 # ============================================================================
+
+@app.route('/api/auth/register', methods=['POST'])
+def auth_register():
+    try:
+        data = request.json or {}
+        email = (data.get('email') or '').strip().lower()
+        password = data.get('password') or ''
+        display_name = (data.get('displayName') or '').strip()
+
+        if not EMAIL_RE.match(email):
+            return jsonify({'error': 'Please enter a valid email address.'}), 400
+        if len(password) < 6:
+            return jsonify({'error': 'Password must be at least 6 characters.'}), 400
+
+        existing, users_data = find_user_by_email(email)
+        if existing:
+            return jsonify({'error': 'An account with this email already exists.'}), 409
+
+        profile = default_profile()
+        if display_name:
+            profile['displayName'] = display_name
+
+        new_user = {
+            'id': str(uuid.uuid4()),
+            'email': email,
+            'password_hash': generate_password_hash(password),
+            'display_name': display_name,
+            'profile': profile,
+            'created_at': datetime.now().isoformat(),
+        }
+        users_data.setdefault('users', []).append(new_user)
+        save_users_data(users_data)
+        session['user_id'] = new_user['id']
+        return jsonify({'user': user_public(new_user), 'authenticated': True})
+    except Exception as e:
+        print(f'Register error: {e}')
+        return jsonify({'error': 'Registration failed. Please try again.'}), 500
+
+
+@app.route('/api/auth/login', methods=['POST'])
+def auth_login():
+    try:
+        data = request.json or {}
+        email = (data.get('email') or '').strip().lower()
+        password = data.get('password') or ''
+
+        display_name = (data.get('displayName') or '').strip()
+        user, users_data = find_user_by_email(email)
+        if not user or not check_password_hash(user.get('password_hash', ''), password):
+            return jsonify({'error': 'Incorrect email or password.'}), 401
+
+        if display_name:
+            profile = user.get('profile') or default_profile()
+            profile['displayName'] = display_name
+            profile['updatedAt'] = datetime.now().isoformat()
+            user['display_name'] = display_name
+            user['profile'] = profile
+            for i, u in enumerate(users_data.get('users', [])):
+                if u.get('id') == user['id']:
+                    users_data['users'][i] = user
+                    break
+            save_users_data(users_data)
+
+        session['user_id'] = user['id']
+        return jsonify({'user': user_public(user), 'authenticated': True})
+    except Exception as e:
+        print(f'Login error: {e}')
+        return jsonify({'error': 'Sign in failed. Please try again.'}), 500
+
+
+@app.route('/api/auth/logout', methods=['POST'])
+def auth_logout():
+    session.pop('user_id', None)
+    return jsonify({'authenticated': False})
+
+
+@app.route('/api/auth/me', methods=['GET'])
+def auth_me():
+    user = get_session_user()
+    if not user:
+        return jsonify({'authenticated': False, 'user': None})
+    return jsonify({'authenticated': True, 'user': user_public(user)})
+
+
+@app.route('/api/auth/profile', methods=['PUT'])
+def auth_update_profile():
+    user = get_session_user()
+    if not user:
+        return jsonify({'error': 'Not signed in.'}), 401
+    try:
+        data = request.json or {}
+        profile = user.get('profile') or default_profile()
+        if 'displayName' in data:
+            profile['displayName'] = (data.get('displayName') or '').strip()
+            user['display_name'] = profile['displayName']
+        if 'interests' in data and isinstance(data['interests'], list):
+            profile['interests'] = data['interests']
+        if 'visitDuration' in data:
+            profile['visitDuration'] = (data.get('visitDuration') or '').strip()
+        profile['updatedAt'] = datetime.now().isoformat()
+        user['profile'] = profile
+
+        users_data = load_users_data()
+        for i, u in enumerate(users_data.get('users', [])):
+            if u.get('id') == user['id']:
+                users_data['users'][i] = user
+                break
+        save_users_data(users_data)
+        return jsonify({'user': user_public(user)})
+    except Exception as e:
+        print(f'Profile update error: {e}')
+        return jsonify({'error': 'Could not save profile.'}), 500
+
 
 @app.route('/')
 def index():
@@ -409,15 +750,59 @@ def index():
     return response
 
 
+@app.route('/api/interests-config', methods=['GET'])
+def get_interests_config():
+    """Return interest categories and visit duration options for the profile page"""
+    try:
+        data = load_interests_config()
+        response = jsonify(data)
+        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate, max-age=0'
+        return response
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/recommend', methods=['POST'])
+def recommend():
+    """Return personalized exhibition and room recommendations from JSON data"""
+    try:
+        data = request.json or {}
+        profile = data.get('profile') or data
+        if not profile.get('interests'):
+            return jsonify({'exhibitions': [], 'rooms': []})
+
+        palace_data = load_palace_data()
+        exhibitions_data = load_exhibitions_data()
+        config = load_interests_config()
+
+        all_rooms = []
+        for floor in palace_data.get('floors', []):
+            all_rooms.extend(floor.get('rooms', []))
+
+        recs = compute_recommendations(
+            profile,
+            all_rooms,
+            exhibitions_data.get('exhibitions', []),
+            config,
+        )
+        return jsonify(recs)
+    except Exception as e:
+        print(f"Recommend error: {e}")
+        return jsonify({'error': str(e)}), 500
+
+
 @app.route('/chat', methods=['POST'])
 def chat():
     """
     Main chat endpoint
     Receives user message, returns AI response
     """
+    global current_user_profile
     try:
         data = request.json
         user_message = data.get('message', '').strip()
+        profile = data.get('profile')
+        current_user_profile = profile if profile and profile.get('interests') else None
         
         if not user_message:
             return jsonify({
@@ -447,6 +832,8 @@ def chat():
             'response': 'An unexpected error occurred. Please try again.',
             'success': False
         }), 500
+    finally:
+        current_user_profile = None
 
 
 @app.route('/transcribe', methods=['POST'])

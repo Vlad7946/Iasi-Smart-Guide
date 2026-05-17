@@ -26,7 +26,10 @@ export class ExhibitionsGuide extends HTMLElement {
     }
 
     scrollToBottom() {
-        this.messagesSlot.scrollTop = this.messagesSlot.scrollHeight;
+        const container = this.querySelector(".chat-messages");
+        if (container) {
+            container.scrollTop = container.scrollHeight;
+        }
     }
 
     addMessage(type, content, isHtml = false) {

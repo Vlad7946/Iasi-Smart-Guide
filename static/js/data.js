@@ -94,6 +94,7 @@ export async function loadTransportData() {
                     id: tram.id,
                     number: tram.number,
                     name: tram.name,
+                    routeShape: tram.type,
                     type: "tram"
                 });
             });
@@ -103,11 +104,12 @@ export async function loadTransportData() {
         if (transportData.bus_lines && Array.isArray(transportData.bus_lines)) {
             transportData.bus_lines.forEach(bus => {
                 allRoutes.push({
+                    ...bus,
                     id: bus.id,
                     number: bus.number,
                     name: bus.name,
-                    type: "bus",
-                    ...bus
+                    routeShape: bus.type,
+                    type: "bus"
                 });
             });
         }

@@ -1,0 +1,8 @@
+                            DIVOPEN class="profile-pro-avatar" id="profileAvatarLg"DIVCLOSEV_DIVCLOSE
+                            SPANOPEN class="profile-pro-avatar-status" id="profileAccountBadge"SPANCLOSEGuest_SPANCLOSE
+                        DIVCLOSE
+                        DIVOPEN class="profile-pro-hero-text"DIVCLOSE
+                            p class="profile-pro-eyebrow"Your visitor account_p
+                            h1 class="profile-pro-name" id="profileUserName"Visitor_h1
+                            p class="profile-pro-email" id="profileUserEmail"Guest mode — saved locally on this device_p
+                        DIVCLOSE
