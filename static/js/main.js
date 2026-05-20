@@ -87,6 +87,51 @@ function updateMenuAuthUI() {
  * Find which chat surface fired the event (palace / transport / exhibitions).
  * Uses the event path so voice + submit work even if currentSection is wrong.
  */
+function resolveGuideForChat() {
+    if (currentSection === "transport-guide") return "transport";
+    if (currentSection === "exhibitions-guide") return "exhibitions";
+    return "palace";
+}
+
+/** Parse tram/bus lines from user text and fetch live route cards from the API. */
+async function fetchTransportRouteCards(message) {
+    const queries = [];
+    const seen = new Set();
+    const add = (line, kind) => {
+        const key = `${kind}:${line.toLowerCase()}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        queries.push({ line, kind });
+    };
+
+    for (const m of message.matchAll(/\btram(?:vai|ul)?\s*(\d+[a-z*]?)/gi)) {
+        add(m[1], "tram");
+    }
+    for (const m of message.matchAll(/\bbus(?:ul)?\s*(\d+[a-z*]?)/gi)) {
+        add(m[1], "bus");
+    }
+
+    const cards = [];
+    for (const q of queries.slice(0, 2)) {
+        try {
+            const params = new URLSearchParams({ line: q.line, kind: q.kind });
+            const res = await fetch(`/api/transport-route-detail?${params}`);
+            if (res.ok) cards.push(await res.json());
+        } catch (err) {
+            console.warn("Route detail fetch failed", q, err);
+        }
+    }
+    return cards;
+}
+
+function getTransportChatHost(chatFromEvent) {
+    if (chatFromEvent?.tagName === "TRANSPORT-GUIDE") return chatFromEvent;
+    if (currentSection === "transport-guide") {
+        return document.querySelector("transport-guide");
+    }
+    return null;
+}
+
 function resolveChatHostFromSubmitEvent(e) {
     const path = typeof e.composedPath === "function" ? e.composedPath() : [];
     for (const el of path) {
@@ -185,7 +230,6 @@ document.addEventListener('navigate', async (e) => {
             });
             // Initialize palace guide if needed
         } else if (section === 'transport-guide') {
-            // Set guide context on backend
             await fetch('/set-guide', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -199,7 +243,6 @@ document.addEventListener('navigate', async (e) => {
             });
         }
         navigateToSection(section);
-
     }
 });
 
@@ -245,26 +288,70 @@ document.addEventListener("chat-submit", async (e) => {
         return;
     }
 
+    const onTransport =
+        chat?.tagName === "TRANSPORT-GUIDE" || currentSection === "transport-guide";
+    const transportHost = onTransport
+        ? chat?.tagName === "TRANSPORT-GUIDE"
+            ? chat
+            : document.querySelector("transport-guide")
+        : null;
+
+    const lineQuery =
+        onTransport && typeof window.extractTransportLineQuery === "function"
+            ? window.extractTransportLineQuery(message)
+            : null;
+
     isLoading = true;
-    conversation.push({ role: "user", content: message });
-    chat.addMessage("user", message);
+    if (!lineQuery) {
+        conversation.push({ role: "user", content: message });
+        chat.addMessage("user", message);
+    }
+
+    if (lineQuery && typeof window.loadTranzyLine === "function") {
+        try {
+            await window.loadTranzyLine(lineQuery);
+        } catch (err) {
+            console.error(err);
+            transportHost?.addMessage?.(
+                "assistant",
+                "Nu am putut încărca datele live pentru această linie."
+            );
+        } finally {
+            isLoading = false;
+        }
+        return;
+    }
+
+    const guide = onTransport ? "transport" : resolveGuideForChat();
     try {
-        const payload = { message };
+        const payload = { message, guide };
         const profile = getProfileForApi();
         if (profile) payload.profile = profile;
 
-        const res = await fetch('/chat', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
+        const res = await fetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
         });
         const data = await res.json();
+
         const reply = data.response || "No response";
         conversation.push({ role: "assistant", content: reply });
-        chat.addMessage("assistant", data.response || "No response");
+        const host = transportHost && onTransport ? transportHost : chat;
+        host.addMessage("assistant", reply);
+
+        document.dispatchEvent(
+            new CustomEvent("chat-response", {
+                detail: {
+                    live_cards_html: data.live_cards_html || "",
+                    route_details: data.route_details || [],
+                    guide: data.guide,
+                },
+            })
+        );
     } catch (err) {
         console.error(err);
-        chat.addMessage("assistant", "Error");
+        (transportHost && onTransport ? transportHost : chat).addMessage("assistant", "Error");
     } finally {
         isLoading = false;
     }
@@ -433,4 +520,62 @@ style.textContent = `
     }
 `;
 document.head.appendChild(style);
+
+function getActiveChatMessagesEl() {
+    const view = document.querySelector('.app-view:not(.hidden)');
+    return view?.querySelector('.chat-messages') ?? null;
+}
+
+window.scrollChatToBottom = function scrollChatToBottom() {
+    const container = getActiveChatMessagesEl();
+    if (!container) return;
+    const scroll = () => {
+        container.scrollTop = container.scrollHeight;
+    };
+    requestAnimationFrame(() => {
+        scroll();
+        requestAnimationFrame(scroll);
+    });
+};
+
+function syncAppViewportHeight() {
+    const height = window.visualViewport?.height ?? window.innerHeight;
+    document.querySelectorAll('.app-view:not(.hidden) .app-container').forEach((el) => {
+        el.style.height = `${Math.round(height)}px`;
+    });
+}
+
+function reflowChatLayout() {
+    syncAppViewportHeight();
+    const view = document.querySelector('.app-view:not(.hidden)');
+    const host = view?.querySelector('chat-area, transport-guide, exhibitions-guide');
+    const container = getActiveChatMessagesEl();
+    if (!host || !container) return;
+    void host.offsetHeight;
+    void container.offsetHeight;
+    if (typeof window.initTransportRouteMaps === 'function') {
+        window.initTransportRouteMaps(container);
+    }
+}
+
+document.addEventListener(
+    'focusout',
+    (e) => {
+        if (e.target.matches('.message-input')) {
+            setTimeout(() => {
+                reflowChatLayout();
+                window.scrollChatToBottom();
+            }, 80);
+        } else if (e.target.matches('.search-input')) {
+            setTimeout(reflowChatLayout, 80);
+        }
+    },
+    true
+);
+
+if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', reflowChatLayout);
+}
+window.addEventListener('resize', reflowChatLayout);
+syncAppViewportHeight();
 

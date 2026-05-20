@@ -160,7 +160,7 @@ MENU_TPL = T("""
                         <[[D]] class="menu-pro-card-body">
                             <span class="menu-pro-card-tag">Exhibitions</span>
                             <h2>Temporary exhibitions</h2>
-                            <p>Current, upcoming, and past shows at the palace.</p>
+                            <p>Current, future, and past shows at the palace.</p>
                             <span class="menu-pro-card-cta">Open guide <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
                         </[[D]]>
                     </button>

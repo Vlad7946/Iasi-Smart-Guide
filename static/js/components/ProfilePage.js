@@ -290,11 +290,14 @@ export class ProfilePage extends HTMLElement {
 
         container.innerHTML = items.map(item => {
             const badge = type === 'exhibition'
-                ? (item.status === 'current' ? 'Now open' : item.status === 'future' ? 'Upcoming' : 'Exhibition')
+                ? (item.status === 'current' ? 'Now open' : item.status === 'future' ? 'Future' : 'Exhibition')
                 : 'Room';
             const title = type === 'exhibition' ? item.title : item.name;
+            const topicsLine = type === 'exhibition' && item.topics?.length
+                ? item.topics.slice(0, 3).join(' · ')
+                : '';
             const meta = type === 'exhibition'
-                ? `${item.museum || ''}`
+                ? [item.museum || '', topicsLine].filter(Boolean).join(' · ')
                 : `${this.formatType(item.type)} · Floor ${item.floor ?? '—'}`;
 
             return `

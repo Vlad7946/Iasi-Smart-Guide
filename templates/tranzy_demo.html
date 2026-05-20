@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tranzy LIVE — CTP Iași</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 1.25rem;
+        }
+        .wrap { max-width: 720px; margin: 0 auto; }
+        h1 { font-size: 1.35rem; margin: 0 0 0.35rem; color: #5eead4; }
+        .sub { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1rem; }
+        .status {
+            background: linear-gradient(135deg, rgba(15,118,110,.35), rgba(30,41,59,.8));
+            border: 2px solid #2dd4bf;
+            border-radius: 12px;
+            padding: 1rem 1.1rem;
+            margin-bottom: 1rem;
+        }
+        .status.ok { border-color: #34d399; }
+        .status.err { border-color: #f87171; }
+        .btns { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+        button {
+            background: #0d9488;
+            color: #fff;
+            border: 0;
+            padding: 0.65rem 1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        button:hover { background: #0f766e; }
+        button:disabled { opacity: 0.5; cursor: wait; }
+        #cards { margin-top: 1rem; }
+        #cards .message {
+            background: #f8fafc;
+            color: #1e293b;
+            border-radius: 12px;
+            padding: 0.25rem;
+            margin-bottom: 1rem;
+            overflow: hidden;
+        }
+        .back {
+            display: inline-block;
+            margin-top: 1.5rem;
+            color: #5eead4;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .transport-route-map { width: 100%; height: 240px; border: 0; border-radius: 8px; }
+        .transport-live-badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 0.2rem 0.5rem;
+            border-radius: 999px;
+            background: rgba(15,118,110,.15);
+            color: #0f766e;
+            margin-bottom: 0.5rem;
+        }
+        .transport-card-title { margin: 0.25rem 0; font-size: 1.15rem; }
+        .transport-stop-list { font-size: 0.85rem; padding-left: 1.2rem; }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <h1><i class="fas fa-satellite-dish"></i> Tranzy Open Data — LIVE</h1>
+        <p class="sub">Pagină simplă: dovedește că API-ul funcționează (fără chat, fără module JS).</p>
+
+        <div id="status" class="status">Se încarcă datele de la api.tranzy.ai…</div>
+
+        <div class="btns">
+            <button type="button" data-msg="tram 3">Tramvai 3</button>
+            <button type="button" data-msg="tram 5">Tramvai 5</button>
+            <button type="button" data-msg="bus 20">Autobuz 20</button>
+            <button type="button" data-msg="bus 36">Autobuz 36</button>
+        </div>
+
+        <div id="cards"></div>
+
+        <a class="back" href="/">← Înapoi la aplicația principală</a>
+    </div>
+
+    <script>
+        const statusEl = document.getElementById("status");
+        const cardsEl = document.getElementById("cards");
+
+        async function loadStatus() {
+            try {
+                const res = await fetch("/api/transport-realtime?t=" + Date.now());
+                const d = await res.json();
+                if (!d.configured) {
+                    statusEl.className = "status err";
+                    statusEl.innerHTML = "<strong>API neconfigurat.</strong> Pune TRANZY_API_KEY în .env și repornește serverul.";
+                    return;
+                }
+                if (d.error) {
+                    statusEl.className = "status err";
+                    statusEl.innerHTML = "<strong>Eroare Tranzy:</strong> " + d.error;
+                    return;
+                }
+                statusEl.className = "status ok";
+                statusEl.innerHTML =
+                    "<strong><i class='fas fa-circle-check'></i> Conectat la Tranzy Open Data</strong><br>" +
+                    "<strong>" + (d.total_vehicles || 0) + "</strong> vehicule cu GPS live · " +
+                    "<strong>" + (d.routes_in_service || 0) + "</strong> linii active · " +
+                    "actualizat " + (d.updated_at ? new Date(d.updated_at).toLocaleTimeString("ro-RO") : "—");
+            } catch (e) {
+                statusEl.className = "status err";
+                statusEl.innerHTML = "Nu pot contacta serverul. Rulezi <code>python app.py</code> pe portul 5001?";
+            }
+        }
+
+        async function loadLine(msg) {
+            cardsEl.innerHTML = "<p>Se încarcă linia…</p>";
+            try {
+                const res = await fetch("/api/transport-live-cards?message=" + encodeURIComponent(msg));
+                const d = await res.json();
+                if (d.error) {
+                    cardsEl.innerHTML = "<p style='color:#fca5a5'>" + d.error + "</p>";
+                    return;
+                }
+                if (d.html) {
+                    cardsEl.innerHTML = d.html;
+                } else {
+                    cardsEl.innerHTML = "<p>Nu s-a găsit linia în GTFS. Încearcă alt buton.</p>";
+                }
+            } catch (e) {
+                cardsEl.innerHTML = "<p style='color:#fca5a5'>Eroare la încărcare.</p>";
+            }
+        }
+
+        document.querySelectorAll("button[data-msg]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                loadLine(btn.getAttribute("data-msg"));
+            });
+        });
+
+        loadStatus();
+        setInterval(loadStatus, 25000);
+        loadLine("tram 5");
+    </script>
+</body>
+</html>

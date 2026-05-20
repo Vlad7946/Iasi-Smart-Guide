@@ -32,7 +32,7 @@ export class ChatInput extends HTMLElement {
         if (this.closest("transport-guide")) {
             input.placeholder = "Ask me about routes, fares, or schedules...";
         } else if (this.closest("exhibitions-guide")) {
-            input.placeholder = "Ask me about past, current or future exhibitions...";
+            input.placeholder = "Ask about an exhibition — title, dates, museum, or year...";
         }
         const voiceButton = this.querySelector("#voiceButton");
         const supportsRecording = Boolean(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);

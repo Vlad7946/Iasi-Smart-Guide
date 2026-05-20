@@ -1,5 +1,6 @@
 export class ReloadButton extends HTMLElement {
     connectedCallback() {
+        if (this.querySelector(".icon-btn")) return;
         const template = document.getElementById("reload-button-template");
         if (!template) {
             console.error("Reload button template missing");

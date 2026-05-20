@@ -4,6 +4,8 @@
 
 let interestsConfig = null;
 
+const ROMAN_EMPIRE_BLOCK = /\b(romanian|romania|romaneasca|romanesti|creative week|sculptors month)\b/;
+
 export async function loadInterestsConfig() {
     if (interestsConfig) return interestsConfig;
     try {
@@ -27,6 +29,13 @@ function normalizeText(text) {
         .trim();
 }
 
+function keywordInBlob(keyword, blob) {
+    const nkw = normalizeText(keyword);
+    if (!nkw) return false;
+    if (nkw.includes(' ')) return blob.includes(nkw);
+    return new RegExp(`\\b${nkw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(blob);
+}
+
 function getInterestDefs(config, selectedIds) {
     const all = config?.interests || [];
     if (!selectedIds?.length) return [];
@@ -39,29 +48,64 @@ function getMaxItems(config, visitDurationId) {
     return match?.max_items ?? 5;
 }
 
-function scoreExhibition(exhibition, interestDefs) {
+function exhibitionMatchTags(exhibition) {
+    const tags = [...(exhibition.tags || [])];
+    for (const id of exhibition.interests || []) {
+        if (!tags.includes(id)) tags.push(id);
+    }
+    for (const id of exhibition.topic_ids || []) {
+        if (!tags.includes(id)) tags.push(id);
+    }
+    return tags;
+}
+
+function directInterestScore(iid, exhibition, topicIds, tags, primary, interestIds, blob, interest) {
+    if (iid === 'roman_empire' && ROMAN_EMPIRE_BLOCK.test(blob) && !topicIds.has('roman_empire') && !primary.has('roman_empire')) {
+        return 0;
+    }
     let score = 0;
-    const tags = exhibition.tags || [];
+    if (primary.has(iid)) score += 22;
+    else if (topicIds.has(iid)) score += 14;
+    else if (tags.has(iid) && interestIds.has(iid)) score += 10;
+    else if (tags.has(iid)) score += 4;
+    for (const kw of interest.keywords || []) {
+        if (keywordInBlob(kw, blob)) score += 2;
+    }
+    return score;
+}
+
+function scoreExhibition(exhibition, interestDefs) {
+    if (!interestDefs.length) return 0;
+
+    const topicIds = new Set(exhibition.topic_ids || []);
+    const tags = new Set(exhibitionMatchTags(exhibition));
+    const primary = new Set(exhibition.primary_interests || []);
+    const interestIds = new Set(exhibition.interests || []);
     const blob = normalizeText([
         exhibition.title,
         exhibition.short_description,
         exhibition.museum,
         exhibition.category,
-        ...tags
+        ...(exhibition.topics || []),
+        ...(exhibition.topic_ids || [])
     ].join(' '));
 
+    let score = 0;
+    let directBest = 0;
     for (const interest of interestDefs) {
-        if (tags.includes(interest.id)) score += 4;
-        if ((interest.categories || []).includes(exhibition.category)) score += 3;
-        for (const kw of interest.keywords || []) {
-            if (blob.includes(normalizeText(kw))) score += 1;
-        }
+        const direct = directInterestScore(
+            interest.id, exhibition, topicIds, tags, primary, interestIds, blob, interest
+        );
+        directBest = Math.max(directBest, direct);
+        score += direct;
+        if ((interest.categories || []).includes(exhibition.category)) score += 1;
     }
 
-    if (score > 0) {
-        if (exhibition.status === 'current') score += 5;
-        else if (exhibition.status === 'future') score += 2;
-    }
+    if (directBest < 8) return 0;
+
+    if (exhibition.status === 'current') score += 5;
+    else if (exhibition.status === 'future') score += 2;
+    else if (exhibition.status === 'past') score += 1;
 
     return score;
 }
@@ -78,7 +122,7 @@ function scoreRoom(room, interestDefs) {
     for (const interest of interestDefs) {
         if ((interest.room_ids || []).includes(room.id)) score += 5;
         for (const kw of interest.keywords || []) {
-            if (blob.includes(normalizeText(kw))) score += 1;
+            if (keywordInBlob(kw, blob)) score += 1;
         }
     }
 
@@ -87,12 +131,19 @@ function scoreRoom(room, interestDefs) {
 
 function withReason(item, interestDefs, type) {
     const matched = [];
-    for (const interest of interestDefs) {
-        if (type === 'room' && (interest.room_ids || []).includes(item.id)) {
-            matched.push(interest.label);
-        } else if (type === 'exhibition') {
-            const tags = item.tags || [];
-            if (tags.includes(interest.id) || (interest.categories || []).includes(item.category)) {
+    if (type === 'exhibition') {
+        const topicIds = new Set(item.topic_ids || []);
+        const primary = new Set(item.primary_interests || []);
+        const tags = new Set(exhibitionMatchTags(item));
+        for (const interest of interestDefs) {
+            const iid = interest.id;
+            if (primary.has(iid) || topicIds.has(iid) || tags.has(iid)) {
+                matched.push(interest.label);
+            }
+        }
+    } else {
+        for (const interest of interestDefs) {
+            if ((interest.room_ids || []).includes(item.id)) {
                 matched.push(interest.label);
             }
         }
@@ -106,19 +157,104 @@ function withReason(item, interestDefs, type) {
     };
 }
 
+function recommendationTarget(maxItems, numInterests) {
+    if (numInterests <= 1) return maxItems;
+    return Math.min(12, Math.max(maxItems, numInterests));
+}
+
+function pickExhibitionsDiverse(exhibitions, interestDefs, maxItems) {
+    const target = recommendationTarget(maxItems, interestDefs.length);
+    const usedIds = new Set();
+    const results = [];
+
+    const perInterest = [];
+    for (const interest of interestDefs) {
+        let bestScore = 0;
+        let bestEx = null;
+        for (const ex of exhibitions) {
+            if (usedIds.has(ex.id)) continue;
+            const sc = scoreExhibitionForInterest(ex, interest);
+            if (sc > bestScore) {
+                bestScore = sc;
+                bestEx = ex;
+            }
+        }
+        if (bestEx) {
+            perInterest.push({
+                score: bestScore,
+                isCurrent: bestEx.status === 'current' || bestEx.status === 'future',
+                ex: bestEx
+            });
+        }
+    }
+
+    perInterest.sort((a, b) => (b.isCurrent - a.isCurrent) || (b.score - a.score));
+    for (const { ex } of perInterest) {
+        if (usedIds.has(ex.id)) continue;
+        usedIds.add(ex.id);
+        results.push(withReason(ex, interestDefs, 'exhibition'));
+    }
+
+    if (results.length < target) {
+        const scored = exhibitions
+            .filter(ex => !usedIds.has(ex.id))
+            .map(ex => ({ ex, score: scoreExhibition(ex, interestDefs) }))
+            .filter(({ score }) => score > 0)
+            .sort((a, b) => b.score - a.score);
+
+        for (const { ex } of scored) {
+            if (usedIds.has(ex.id)) continue;
+            usedIds.add(ex.id);
+            results.push(withReason(ex, interestDefs, 'exhibition'));
+            if (results.length >= target) break;
+        }
+    }
+
+    return results.slice(0, target);
+}
+
+function scoreExhibitionForInterest(exhibition, interest) {
+    const topicIds = new Set(exhibition.topic_ids || []);
+    const tags = new Set(exhibitionMatchTags(exhibition));
+    const primary = new Set(exhibition.primary_interests || []);
+    const interestIds = new Set(exhibition.interests || []);
+    const blob = normalizeText([
+        exhibition.title,
+        exhibition.short_description,
+        exhibition.museum,
+        exhibition.category,
+        ...(exhibition.topics || []),
+        ...(exhibition.topic_ids || [])
+    ].join(' '));
+
+    let score = directInterestScore(
+        interest.id, exhibition, topicIds, tags, primary, interestIds, blob, interest
+    );
+    if (score < 8) return 0;
+    if (exhibition.status === 'current') score += 5;
+    else if (exhibition.status === 'future') score += 2;
+    else if (exhibition.status === 'past') score += 1;
+    return score;
+}
+
 export function recommendExhibitions(exhibitions, profile, config) {
     const interestDefs = getInterestDefs(config, profile.interests);
     if (!interestDefs.length) return [];
 
     const maxItems = getMaxItems(config, profile.visitDuration);
-    const preferCurrent = exhibitions.filter(e => e.status === 'current' || e.status === 'future');
+    if (interestDefs.length <= 1) {
+        const scored = exhibitions
+            .map(ex => ({ ex, score: scoreExhibition(ex, interestDefs) }))
+            .filter(({ score }) => score > 0)
+            .sort((a, b) => b.score - a.score);
+        const current = scored.filter(({ ex }) => ex.status === 'current' || ex.status === 'future');
+        const pastStrong = scored.filter(({ ex, score }) => ex.status === 'past' && score >= 12);
+        const pool = [...current, ...pastStrong.filter(p => !current.includes(p))];
+        const use = pool.length ? pool : scored;
+        return use.slice(0, maxItems).map(({ ex }) => withReason(ex, interestDefs, 'exhibition'));
+    }
 
-    return preferCurrent
-        .map(ex => ({ ex, score: scoreExhibition(ex, interestDefs) }))
-        .filter(({ score }) => score > 0)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, maxItems)
-        .map(({ ex }) => withReason(ex, interestDefs, 'exhibition'));
+    return pickExhibitionsDiverse(exhibitions, interestDefs, maxItems);
 }
 
 export function recommendRooms(rooms, profile, config) {

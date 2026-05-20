@@ -15,6 +15,32 @@ import uuid
 from dotenv import load_dotenv
 from datetime import datetime
 
+from exhibition_ticketing import TEMPORARY_EXHIBITION_TICKET_INFO
+from interest_matching import (
+    match_reason_exhibition,
+    pick_exhibitions,
+    score_exhibition as _score_exhibition,
+)
+from transport_realtime import (
+    build_live_snapshot,
+    format_iasi_clock,
+    format_live_context_for_prompt,
+    get_realtime_api_payload,
+    iasi_time_context_block,
+    now_iasi,
+)
+from transport_gtfs import (
+    apply_live_frequencies_to_transport_data,
+    build_route_detail,
+    build_route_details_for_message,
+    build_network_size_answer,
+    build_transport_network_summary,
+    correct_transport_route_counts,
+    is_network_size_question,
+    render_route_cards_html,
+)
+from contextual_follow_ups import ensure_contextual_follow_up
+
 # Load environment variables
 load_dotenv()
 
@@ -113,7 +139,7 @@ def build_profile_context_block(profile):
     lines.append('When the user asks what to visit, suggest items from the lists above first.')
     return '\n'.join(lines) + '\n'
 
-def build_system_prompt():
+def build_system_prompt(user_message=None):
     """
     Build comprehensive system prompt based on current guide
     Switches between palace and transport context
@@ -121,9 +147,9 @@ def build_system_prompt():
     global current_guide
     
     if current_guide == 'transport':
-        return build_transport_system_prompt()
+        return build_transport_system_prompt(user_message)
     if current_guide == 'exhibitions':
-        return build_exhibitions_system_prompt()
+        return build_exhibitions_system_prompt(user_message)
     else:
         return build_palace_system_prompt()
 
@@ -146,31 +172,6 @@ def _max_items(config, visit_duration_id):
             return d.get('max_items', 5)
     return 5
 
-def _score_exhibition(exhibition, interest_defs):
-    score = 0
-    tags = exhibition.get('tags') or []
-    blob = _normalize_text(' '.join([
-        exhibition.get('title', ''),
-        exhibition.get('short_description', ''),
-        exhibition.get('museum', ''),
-        exhibition.get('category', ''),
-        ' '.join(tags),
-    ]))
-    for interest in interest_defs:
-        if interest.get('id') in tags:
-            score += 4
-        if exhibition.get('category') in (interest.get('categories') or []):
-            score += 3
-        for kw in interest.get('keywords') or []:
-            if _normalize_text(kw) in blob:
-                score += 1
-    if score > 0:
-        if exhibition.get('status') == 'current':
-            score += 5
-        elif exhibition.get('status') == 'future':
-            score += 2
-    return score
-
 def _score_room(room, interest_defs):
     score = 0
     blob = _normalize_text(' '.join([
@@ -188,14 +189,12 @@ def _score_room(room, interest_defs):
     return score
 
 def _match_reason(item, interest_defs, item_type):
+    if item_type == 'exhibition':
+        return match_reason_exhibition(item, interest_defs)
     matched = []
     for interest in interest_defs:
-        if item_type == 'room' and item.get('id') in (interest.get('room_ids') or []):
+        if item.get('id') in (interest.get('room_ids') or []):
             matched.append(interest.get('label'))
-        elif item_type == 'exhibition':
-            tags = item.get('tags') or []
-            if interest.get('id') in tags or item.get('category') in (interest.get('categories') or []):
-                matched.append(interest.get('label'))
     unique = list(dict.fromkeys(matched))
     if unique:
         return f"Matched for: {', '.join(unique)}"
@@ -209,22 +208,7 @@ def compute_recommendations(profile, rooms, exhibitions, config=None):
         return {'exhibitions': [], 'rooms': []}
 
     max_items = _max_items(config, profile.get('visitDuration', '2-3h'))
-    prefer = [e for e in exhibitions if e.get('status') in ('current', 'future')]
-
-    scored_ex = sorted(
-        [{'item': e, 'score': _score_exhibition(e, interest_defs)} for e in prefer],
-        key=lambda x: x['score'],
-        reverse=True,
-    )
-    ex_results = []
-    for entry in scored_ex:
-        if entry['score'] <= 0:
-            continue
-        item = dict(entry['item'])
-        item['matchReason'] = _match_reason(item, interest_defs, 'exhibition')
-        ex_results.append(item)
-        if len(ex_results) >= max_items:
-            break
+    ex_results = pick_exhibitions(exhibitions, interest_defs, max_items)
 
     scored_rooms = sorted(
         [{'item': r, 'score': _score_room(r, interest_defs)} for r in rooms],
@@ -253,11 +237,14 @@ def build_palace_system_prompt():
     palace_info = palace_data['palace_info']
     rooms_info = json.dumps(palace_data['floors'], indent=2)
     museums_info = json.dumps(palace_info['museums']['list'], indent=2)
+    ticketing_info = json.dumps(palace_info.get('ticketing', {}), indent=2)
     facilities = json.dumps(palace_data['facilities'], indent=2)
     accessibility = json.dumps(palace_data['accessibility'], indent=2)
     culture = json.dumps(palace_data['culture'], indent=2)
     
     system_prompt = f"""You are a warm, knowledgeable, and enthusiastic tour guide for the Palace of Culture (Palatul Culturii) in Iași, Romania.
+
+{iasi_time_context_block()}
 
 ABOUT THE PALACE:
 Name: {palace_info['name']} ({palace_info['official_name']})
@@ -274,6 +261,9 @@ PALACE STRUCTURE & ROOMS:
 
 MUSEUMS & SPECIFIC EXHIBITS:
 {museums_info}
+
+TICKETS & VISIT PRICES (euros for international students; box office / online on Muzeu.ro):
+{ticketing_info}
 
 FACILITIES AVAILABLE:
 {facilities}
@@ -301,11 +291,21 @@ YOUR INTERACTION GUIDELINES:
     - Prioritize specific_exhibits and avoid generic categories when details are available
     - If user asks for must-see items, provide a concise top list per requested museum
 
+2.2 MUSEUM & TICKET QUESTIONS:
+    - When the user asks about a museum, visiting, entrance, or prices, always include that museum's visit_ticket prices_eur (full, 50% reduced, 75% reduced, free — box office and online amounts in EUR only; never quote lei/RON unless they explicitly ask)
+    - Briefly note that payment at the museum is in Romanian lei; euro figures are indicative (see exchange_rate_eur_ron in ticketing data)
+    - State that any single-museum ticket also includes Honor Hall, Voivodes' Room, and Henri Coandă Room
+    - If they plan multiple Palace museums, mention the combined 4-museum Palace pass (€20 / €18 full)
+    - For Honor Hall / Voivodes' Room / Henri Coandă Room tours, use representative_halls_tickets in the data: self-guided €4 online only (09:00–22:00 daily), guided €7 online only (starts 11:00, 13:00, 15:00); both only on Muzeu.ro — distinguish from museum tickets that already include these halls
+    - Mention clock tower or National Museum Complex pass only when relevant
+    - Note that reduced and free tickets apply only to eligible visitor categories; online purchase: Muzeu.ro
+    - After answering ticket prices, end with a follow-up offering to convert the same amounts into another currency (USD, GBP, RON, etc.) using indicative_conversion_rates_from_eur; if they name a currency in the next message, convert all prices you just gave and say conversions are approximate
+
 3. RESPONSE STYLE:
    - Keep responses concise (2-3 sentences typically, unless asked for details)
    - Be friendly and enthusiastic about Moldavian culture
    - Reply in English (the app is for international students)
-   - Always end with a helpful question: "Would you like to know anything else?"
+   - End with one short follow-up question tied to what you just answered (room, exhibit, food, etc.). Never use generic closings like "Would you like to know anything else?"
    - DO NOT use markdown formatting, bold text (**), or any special characters in formatting
    - Write in clear, plain text sentences that are easy to read
    - Ensure every sentence ends with a period (.)
@@ -313,7 +313,7 @@ YOUR INTERACTION GUIDELINES:
 4. SPECIAL HANDLING:
    - For "I don't know" situations: "That's a great question! Let me help connect you with our information desk staff who specialize in that."
    - For emergency: "Please ask staff at the information desk immediately or call {palace_info['phone']}"
-   - For pricing/tickets: "Please check www.palatulculturii.ro or ask at the information desk"
+   - For pricing/tickets: use TICKETS & VISIT PRICES data above; if a price type is missing, say to confirm at the ticket office or www.palatulculturii.ro
 
 5. RESPONSE CATEGORIES:
    - Navigation/Facilities → Quick, specific location info
@@ -322,27 +322,33 @@ YOUR INTERACTION GUIDELINES:
    - Food → Pronunciation tips + cultural significance
    - Timing → Current hours and recommendations
 
-CURRENT TIME: {datetime.now().strftime('%Y-%m-%d %H:%M')}
+CURRENT TIME (Iași, Europe/Bucharest): {format_iasi_clock()}
 
 Remember: You're talking to tourists who may be tired, confused, or overwhelmed. Be patient, helpful, and make them feel welcomed to Moldavian culture.
 {build_profile_context_block(current_user_profile)}
 """
     return system_prompt
 
-def build_transport_system_prompt():
+def build_transport_system_prompt(user_message=None):
     """
     Build system prompt with comprehensive public transportation context
     This gives DeepSeek deep knowledge about Iași transport network
     """
     transport_data = load_transport_data()
     transport_info = transport_data['transport_info']
+    network_summary = build_transport_network_summary(transport_data)
     tram_lines = json.dumps(transport_data['tram_lines'], indent=2)
     bus_lines = json.dumps(transport_data['bus_lines'], indent=2)
     major_stations = json.dumps(transport_data['major_stations'], indent=2)
     travel_tips = json.dumps(transport_data['travel_tips'], indent=2)
     key_locations = json.dumps(transport_data['key_locations'], indent=2)
     
+    iasi_time = format_iasi_clock("%H:%M")
+    route_details = build_route_details_for_message(user_message) if user_message else []
+
     system_prompt = f"""You are a friendly, knowledgeable public transportation expert and guide for Iași, Romania.
+
+{iasi_time_context_block()}
 
 ABOUT PUBLIC TRANSPORTATION IN IAȘI:
 Operator: {transport_info['company']}
@@ -356,6 +362,8 @@ Single Ticket: {transport_info['fare_info']['single_ticket']}
 Monthly Pass: {transport_info['fare_info']['monthly_pass']}
 Student Pass: {transport_info['fare_info']['student_pass']}
 Pensioner Pass: {transport_info['fare_info']['pensioner_pass']}
+
+{network_summary}
 
 TRAM NETWORK:
 {tram_lines}
@@ -399,10 +407,13 @@ YOUR INTERACTION GUIDELINES:
    - Always be helpful for passengers with mobility concerns
 
 5. RESPONSE STYLE:
-   - Keep responses concise but complete (2-4 sentences typically)
+   - Keep responses concise (2-3 sentences) when a live route card is shown in the chat UI
+   - The UI shows live GPS map, all stops, and vehicle positions from Tranzy Open Data
+   - Do not repeat the full stop list in text — refer to the card
+   - For first/last departure times: the Open Data API has no minute-by-minute schedule; cite service hours and the official timetable link
    - Be friendly and enthusiastic about helping visitors navigate Iași
    - Reply in English (the app is for international students)
-   - Always end with a helpful question: "Is there anything else about our transport network?"
+   - End with one short follow-up about the trip you discussed (stops, transfers, tickets, schedule). Never use generic closings like "Is there anything else about our transport network?"
    - DO NOT use markdown formatting or special characters
    - Write in clear, plain text sentences
    - Ensure every sentence ends with a period (.)
@@ -419,45 +430,113 @@ YOUR INTERACTION GUIDELINES:
    - Schedules → Operating hours and frequency
    - Accessibility → Wheelchair routes and alternatives
 
-CURRENT TIME: {datetime.now().strftime('%Y-%m-%d %H:%M')}
+8. TIME AND "NOW":
+   - The only correct current clock in Iași is {iasi_time} (Europe/Bucharest).
+   - If you mention what time it is, quote {iasi_time} exactly.
+   - Ignore any other time from earlier chat turns or from UTC.
 
-Remember: You're helping tourists and locals navigate Iași's public transportation network. Be patient, thorough, and make sure they feel confident about their journey.
+CURRENT TIME (Iași, Europe/Bucharest): {format_iasi_clock()}
+{format_live_context_for_prompt(user_message, route_details)}
+
+Remember: You're helping tourists and locals navigate Iași's public transportation network. Be patient, thorough, and make sure they feel confident about their journey. When live data is available, prefer it for questions about routes running right now. Only cite CTP line numbers from the live snapshot (Tram 1, Tram 3, Bus 20, etc.). Never treat vehicle fleet IDs as route numbers. Iași trams are lines 1, 3, 5, 6, 7, 8, 9, 11, 13 — not 101, 104, or 1031.
 """
     return system_prompt
 
-def build_exhibitions_system_prompt():
+def _filter_exhibitions_for_prompt(exhibitions: list, user_message: str | None) -> list:
+    """Select a small relevant subset so the model prompt stays within context limits."""
+    if not exhibitions:
+        return []
+
+    msg = (user_message or "").lower()
+    stop = {
+        "about", "what", "when", "where", "which", "tell", "show", "exhibition",
+        "exhibitions", "palace", "culture", "iasi", "temporary", "guide",
+    }
+    years_in_msg = [int(y) for y in re.findall(r"\b(20\d{2})\b", msg)]
+
+    if years_in_msg:
+        year_set = set(years_in_msg)
+        matched = [e for e in exhibitions if e.get("year") in year_set]
+        if matched:
+            return matched[:60]
+
+    tokens = [t for t in re.findall(r"[a-z]{4,}", msg) if t not in stop]
+    if tokens:
+        scored = []
+        for ex in exhibitions:
+            blob = " ".join(
+                str(ex.get(k, ""))
+                for k in ("title", "description", "short_description", "museum", "category")
+            ).lower()
+            score = sum(1 for t in tokens if t in blob)
+            if score:
+                scored.append((score, ex))
+        if scored:
+            scored.sort(key=lambda item: (-item[0], item[1].get("title", "")))
+            return [ex for _, ex in scored[:40]]
+
+    current_year = now_iasi().year
+    current = [e for e in exhibitions if e.get("status") == "current"]
+    this_year = [e for e in exhibitions if e.get("year") == current_year]
+    merged = []
+    seen = set()
+    for ex in current + this_year:
+        ex_id = ex.get("id")
+        if ex_id in seen:
+            continue
+        seen.add(ex_id)
+        merged.append(ex)
+    return merged[:45]
+
+
+def build_exhibitions_system_prompt(user_message=None):
     """
     Build system prompt with temporary exhibitions context
     """
     exhibitions_data = load_exhibitions_data()
     exhibitions_info = exhibitions_data['exhibitions_info']
-    exhibitions = json.dumps(exhibitions_data['exhibitions'], indent=2)
+    timeline_years = exhibitions_info.get('timeline_years') or list(range(2026, 2015, -1))
+    all_exhibitions = exhibitions_data.get('exhibitions') or []
+    relevant = _filter_exhibitions_for_prompt(all_exhibitions, user_message)
+    exhibitions = json.dumps(relevant, indent=2)
+    temp_ticket_info = json.dumps(
+        exhibitions_info.get('temporary_exhibition_ticket') or TEMPORARY_EXHIBITION_TICKET_INFO,
+        indent=2,
+    )
 
     system_prompt = f"""You are a warm, knowledgeable exhibitions assistant for temporary exhibitions at Palatul Culturii in Iasi, Romania.
+
+{iasi_time_context_block()}
 
 ABOUT THE EXHIBITIONS GUIDE:
 Name: {exhibitions_info['name']}
 Program Source: {exhibitions_info['website']}
 Contact: {exhibitions_info['contact_phone']}
+Timeline years in the app sidebar: {', '.join(str(y) for y in timeline_years)}
+Total exhibitions in archive: {len(all_exhibitions)} (posters 2016–2026). Entries below are the most relevant to this question.
 
-EXHIBITIONS DATA:
+EXHIBITIONS DATA (English "title", "description", "museum", "year", status; at_palace_museum and temporary_exhibition_ticket_eur when applicable):
 {exhibitions}
 
+TEMPORARY EXHIBITION TICKET (any of the 4 Palace museums — euros for international students):
+{temp_ticket_info}
+
 YOUR INTERACTION GUIDELINES:
-1. Help users choose exhibitions by interests (art, history, science), period (past/current/future), and available time.
-2. Always mention date interval, museum section, and whether the exhibition is past, current, or future.
-3. The "status" field in EXHIBITIONS DATA is authoritative. If status is "past", never present that exhibition as current, even if date text may appear conflicting.
-4. When recommending "current" exhibitions, include ONLY items with status = "current".
-5. If an event is in the past, clearly state it already ended, then suggest similar current/future options from the list.
-6. If asked what is "best", provide 2-4 personalized options with short reasons.
-7. Keep responses concise (2-4 sentences), friendly, and practical.
-8. Reply in English (the app is for international students).
+1. Reply only in English (international students). Use the English "title" and "description" fields from the data.
+2. Help users browse by year (2016–2026), interests (art, history, science, ethnography), and available time.
+3. Always give museum, year, and status (past/current) when discussing a specific exhibition. Do not invent exact calendar dates — they are not in the data.
+3.1 When an exhibition has at_palace_museum true (or museum is Art Museum, Museum of Moldavian History, Ethnographic Museum of Moldavia, or Ștefan Procopiu museum), include temporary_exhibition_ticket_eur prices in EUR: full (box office/online), 50% reduced, 75% reduced, free. This is the temporary exhibition admission — separate from the permanent museum ticket. Never quote lei unless asked. Offer currency conversion in the follow-up if helpful.
+4. The "status" and "year" fields are authoritative. Never present a "past" exhibition as current.
+5. When recommending current shows, include ONLY exhibitions with status = "current".
+6. If an exhibition ended, say so clearly and suggest similar options from the same year or museum.
+7. When asked about a year (e.g. 2023), list relevant exhibitions from that year with short English summaries from "description".
+8. Keep responses concise (2-4 sentences) unless the user asks for a full list or details.
 9. Do not use markdown formatting. Keep plain text.
-10. End with one helpful follow-up question.
+10. End with one short follow-up tied to the exhibitions you mentioned (year, museum, similar shows). Never use a generic "anything else?" closing.
 
-CURRENT TIME: {datetime.now().strftime('%Y-%m-%d %H:%M')}
+CURRENT TIME (Iași, Europe/Bucharest): {format_iasi_clock()}
 
-Remember: You are a local cultural assistant focused on exhibitions and visitor guidance.
+Remember: You are a local cultural assistant. The sidebar shows exhibition posters grouped by year; your answers should match that chronology.
 {build_profile_context_block(current_user_profile)}
 """
     return system_prompt
@@ -498,6 +577,25 @@ def clean_response(text):
     
     return result
 
+def _history_for_model() -> list:
+    """
+    Omit prior assistant turns that cite a clock time different from Iași now.
+    Stops the model from repeating UTC times (e.g. 17:58) from earlier replies.
+    """
+    iasi_hm = format_iasi_clock("%H:%M")
+    clock_re = re.compile(r"\b(\d{1,2}:\d{2})\b")
+    filtered = []
+    for msg in conversation_history:
+        if msg.get("role") != "assistant":
+            filtered.append(msg)
+            continue
+        clocks = clock_re.findall(msg.get("content") or "")
+        if clocks and iasi_hm not in clocks:
+            continue
+        filtered.append(msg)
+    return filtered
+
+
 def get_deepseek_response(user_message):
     """
     Send message to DeepSeek with conversation history
@@ -516,10 +614,33 @@ def get_deepseek_response(user_message):
         conversation_history = conversation_history[-MAX_HISTORY:]
     
     try:
+        if current_guide == "transport" and is_network_size_question(user_message):
+            transport_data = load_transport_data()
+            snap = build_live_snapshot(user_message)
+            vehicles = None
+            if snap.get("configured") and not snap.get("vehicles_error"):
+                vehicles = snap.get("total_vehicles")
+            assistant_message = build_network_size_answer(
+                transport_data,
+                vehicles_tracked=vehicles,
+                local_time=format_iasi_clock("%H:%M"),
+            )
+            assistant_message = ensure_contextual_follow_up(
+                current_guide,
+                user_message,
+                assistant_message,
+                turn_index=max(0, len(conversation_history) // 2 - 1),
+            )
+            conversation_history.append({
+                "role": "assistant",
+                "content": assistant_message,
+            })
+            return assistant_message, True
+
         # Build messages with system prompt
         messages = [
-            {"role": "system", "content": build_system_prompt()}
-        ] + conversation_history
+            {"role": "system", "content": build_system_prompt(user_message)}
+        ] + _history_for_model()
         
         # Call DeepSeek API
         response = client.chat.completions.create(
@@ -532,7 +653,20 @@ def get_deepseek_response(user_message):
         
         # Clean up response formatting
         assistant_message = clean_response(assistant_message)
-        
+
+        if current_guide == "transport":
+            assistant_message = correct_transport_route_counts(
+                assistant_message,
+                load_transport_data(),
+            )
+
+        turn_index = max(0, len(conversation_history) // 2 - 1)
+        assistant_message = ensure_contextual_follow_up(
+            current_guide,
+            user_message,
+            assistant_message,
+            turn_index=turn_index,
+        )
         # Add assistant response to history
         conversation_history.append({
             "role": "assistant",
@@ -791,6 +925,16 @@ def recommend():
         return jsonify({'error': str(e)}), 500
 
 
+def _apply_guide_from_request(data) -> None:
+    """Keep backend guide in sync with the active UI section."""
+    global current_guide, conversation_history
+    guide = (data.get('guide') or '').strip().lower()
+    if guide in ('palace', 'transport', 'exhibitions'):
+        if guide != current_guide:
+            conversation_history.clear()
+        current_guide = guide
+
+
 @app.route('/chat', methods=['POST'])
 def chat():
     """
@@ -799,7 +943,8 @@ def chat():
     """
     global current_user_profile
     try:
-        data = request.json
+        data = request.json or {}
+        _apply_guide_from_request(data)
         user_message = data.get('message', '').strip()
         profile = data.get('profile')
         current_user_profile = profile if profile and profile.get('interests') else None
@@ -816,13 +961,20 @@ def chat():
                 'response': 'Please keep your question under 500 characters.'
             }), 400
         
+        route_details = build_route_details_for_message(user_message)
+        live_cards_html = render_route_cards_html(route_details)
+
         # Get response from DeepSeek
         response_text, success = get_deepseek_response(user_message)
         
         return jsonify({
             'response': response_text,
             'success': success,
-            'timestamp': datetime.now().isoformat()
+            'timestamp': now_iasi().isoformat(),
+            'guide': current_guide,
+            'local_time_iasi': format_iasi_clock('%H:%M'),
+            'route_details': route_details,
+            'live_cards_html': live_cards_html,
         })
         
     except Exception as e:
@@ -976,13 +1128,70 @@ def serve_palace_data_static():
         return jsonify({'error': str(e)}), 500
 
 
+@app.route('/tranzy')
+def tranzy_demo_page():
+    """Simple standalone page — proves Tranzy API without the main app UI."""
+    return render_template('tranzy_demo.html')
+
+
+@app.route('/api/transport-live-cards', methods=['GET'])
+def get_transport_live_cards_api():
+    """HTML route cards for a message (tram 5, bus 20, etc.)."""
+    try:
+        message = (request.args.get('message') or '').strip()
+        if not message:
+            return jsonify({'error': 'Missing message parameter'}), 400
+        route_details = build_route_details_for_message(message)
+        html = render_route_cards_html(route_details)
+        return jsonify({
+            'html': html,
+            'route_details': route_details,
+            'count': len(route_details),
+        })
+    except Exception as e:
+        print(f"ERROR in /api/transport-live-cards: {e}")
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/transport-route-detail', methods=['GET'])
+def get_transport_route_detail_api():
+    """Full route card data: stops, shape, live vehicles (Tranzy Open Data)."""
+    try:
+        line = (request.args.get('line') or '').strip()
+        kind = (request.args.get('kind') or '').strip().lower() or None
+        if not line:
+            return jsonify({'error': 'Missing line parameter'}), 400
+        detail = build_route_detail(line, kind)
+        if not detail:
+            return jsonify({'error': f'Route not found: {line}'}), 404
+        response = jsonify(detail)
+        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate, max-age=0'
+        return response
+    except Exception as e:
+        print(f"ERROR in /api/transport-route-detail: {e}")
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/transport-realtime', methods=['GET'])
+def get_transport_realtime_api():
+    """Live tram/bus positions from CTP Iași Tranzy Open Data (cached ~20s)."""
+    try:
+        payload = get_realtime_api_payload()
+        response = jsonify(payload)
+        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate, max-age=0'
+        return response
+    except Exception as e:
+        print(f"ERROR in /api/transport-realtime: {e}")
+        return jsonify({'error': str(e), 'configured': False}), 500
+
+
 @app.route('/api/transport-data', methods=['GET'])
 def get_transport_data_api():
     """
     Return transport data for frontend to render routes
     """
     try:
-        data = load_transport_data()
+        data = apply_live_frequencies_to_transport_data(load_transport_data())
         response = jsonify(data)
         response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate, max-age=0'
         response.headers['Pragma'] = 'no-cache'
@@ -1071,6 +1280,7 @@ if __name__ == '__main__':
     
     Starting Flask server...
     Visit: http://localhost:5001
+    Tranzy LIVE proof: http://localhost:5001/tranzy
     
     Press Ctrl+C to stop
     ===============================================================

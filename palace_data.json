@@ -32,104 +32,175 @@
     "phone": "+40 232 275 979",
     "website": "www.palatulculturii.ro",
     "ticketing": {
-      "included_in_any_museum_ticket": [
+      "currency_display": "EUR",
+      "price_format": "box office / online (Muzeu.ro), amounts in euros for international visitors",
+      "payment_note": "Tickets are paid in Romanian lei (RON) at the museum; euro amounts below are indicative conversions for planning.",
+      "exchange_rate_eur_ron": 5,
+      "indicative_conversion_rates_from_eur": {
+        "USD": 1.08,
+        "GBP": 0.86,
+        "RON": 5,
+        "CHF": 0.96,
+        "PLN": 4.3
+      },
+      "notes": {
+        "reduced_tickets": "Reduced 50% and 75% tickets apply only to visitors in eligible legal categories (see official site or ticket office).",
+        "free_ticket": "Free admission applies only to visitors in eligible legal categories.",
+        "purchase_online": "https://muzeu.ro"
+      },
+      "included_in_any_individual_museum_ticket": [
         "Honor Hall",
         "Voivodes' Room",
         "Henri Coandă Room"
       ],
+      "museums": [
+        { "id": "art_museum", "name": "Art Museum" },
+        { "id": "history_museum", "name": "Moldavia's History Museum" },
+        { "id": "ethnographic_museum", "name": "Ethnographic Museum of Moldavia" },
+        { "id": "stefan_procopiu", "name": "Ștefan Procopiu Science and Technique Museum" }
+      ],
       "individual_museum_ticket": {
+        "description": "One museum inside the Palace of Culture. Also includes Honor Hall, Voivodes' Room, and Henri Coandă Room.",
         "applies_to_museums": [
           "Art Museum",
           "Moldavia's History Museum",
           "Ethnographic Museum of Moldavia",
           "Ștefan Procopiu Science and Technique Museum"
         ],
-        "prices": {
-          "full_ticket": {
-            "box_office": "30 lei",
-            "online": "25 lei"
-          },
-          "reduced_50_percent": {
-            "box_office": "15 lei",
-            "online": "12.5 lei"
-          },
-          "reduced_75_percent": {
-            "box_office": "7.5 lei",
-            "online": "6.25 lei"
-          },
-          "free_ticket": {
-            "box_office": "0 lei",
-            "online": "0 lei"
-          }
+        "prices_eur": {
+          "full_ticket": { "box_office": "€6", "online": "€5" },
+          "reduced_50_percent": { "box_office": "€3", "online": "€2.50" },
+          "reduced_75_percent": { "box_office": "€1.50", "online": "€1.25" },
+          "free_ticket": { "box_office": "€0", "online": "€0" }
         }
       },
       "palace_visit_ticket_all_4_museums": {
-        "description": "This ticket grants access to all 4 museums in the Palace of Culture: Moldavia's History Museum, Art Museum, Ethnographic Museum of Moldavia, and Ștefan Procopiu Science and Technique Museum.",
-        "prices": {
-          "full_ticket": {
-            "box_office": "100 lei",
-            "online": "90 lei"
-          },
-          "reduced_50_percent": {
-            "box_office": "50 lei",
-            "online": "45 lei"
-          },
-          "reduced_75_percent": {
-            "box_office": "25 lei",
-            "online": "22.5 lei"
-          },
-          "free_ticket": {
-            "box_office": "0 lei",
-            "online": "0 lei"
-          }
+        "name": "Palace of Culture — all 4 museums pass",
+        "description": "Access to all 4 museums in the Palace of Culture: Moldavia's History Museum, Art Museum, Ethnographic Museum of Moldavia, and Ștefan Procopiu Science and Technique Museum.",
+        "prices_eur": {
+          "full_ticket": { "box_office": "€20", "online": "€18" },
+          "reduced_50_percent": { "box_office": "€10", "online": "€9" },
+          "reduced_75_percent": { "box_office": "€5", "online": "€4.50" },
+          "free_ticket": { "box_office": "€0", "online": "€0" }
+        }
+      },
+      "national_museum_complex_iasi": {
+        "name": "National Museum Complex Moldova Iași pass",
+        "description": "Palace of Culture (all 4 museums) plus 3 museums in Iași city: Union Museum, Mihail Kogălniceanu Memorial Museum, and Poni–Cernătescu Museum.",
+        "schedule": {
+          "union_museum_kogalniceanu_poni_cernatescu": "Friday–Sunday 10:00–17:00 (closed Monday–Thursday)",
+          "note": "City museums in this pass follow the Fri–Sun schedule above."
+        },
+        "prices_eur": {
+          "full_ticket": { "box_office": "€24", "online": "€22" },
+          "reduced_50_percent": { "box_office": "€12", "online": "€11" },
+          "reduced_75_percent": { "box_office": "€6", "online": "€5.50" },
+          "free_ticket": { "box_office": "€0", "online": "€0" }
         }
       },
       "clock_tower_visit_ticket": {
         "name": "Clock Tower Visit Ticket (Palace of Culture)",
-        "prices": {
-          "single_price": {
-            "box_office": "35 lei",
-            "online": "30 lei"
-          }
+        "prices_eur": {
+          "single_price": { "box_office": "€7", "online": "€6" }
         }
       },
-      "representative_halls_tour": {
-        "name": "Tour: Honor Hall | Voivodes' Room | Henri Coandă Room",
-        "description": "Representative halls of the Palace of Culture.",
-        "availability": "Valid daily between 09:00 and 22:00.",
-        "purchase": {
-          "box_office": "Not available",
-          "online_only": true,
-          "online_note": "Available online via Muzeu.ro."
-        },
-        "prices": {
-          "single_price": {
-            "box_office": "—",
-            "online": "20 lei"
+      "representative_halls_tickets": {
+        "category": "Representative halls tour tickets (Palace of Culture)",
+        "halls": [
+          "Honor Hall (Holul de Onoare)",
+          "Voivodes' Room (Sala Voievozilor)",
+          "Henri Coandă Room (Sala Henri Coandă)"
+        ],
+        "important_distinction": "A single-museum ticket (€6/€5) already includes access to these three halls. The two tickets below are separate flat-price hall tours (self-guided or guided) sold only online on Muzeu.ro.",
+        "purchase_online_url": "https://muzeu.ro",
+        "tours": [
+          {
+            "id": "representative_halls_tour_self_guided",
+            "name": "Tour: Honor Hall | Voivodes' Room | Henri Coandă Room",
+            "subtitle": "Representative halls of the Palace — self-guided",
+            "type": "single_flat_price",
+            "guided": false,
+            "validity": {
+              "days": "Monday–Sunday",
+              "hours": "09:00–22:00"
+            },
+            "purchase": {
+              "box_office": "Not sold at box office",
+              "online_only": true,
+              "online_url": "https://muzeu.ro"
+            },
+            "prices_eur": {
+              "single_price": { "box_office": "—", "online": "€4" }
+            },
+            "official_price_ron": { "online": 20 }
+          },
+          {
+            "id": "representative_halls_tour_guided",
+            "name": "Tour: Honor Hall | Voivodes' Room | Henri Coandă Room — with guide",
+            "subtitle": "Representative halls of the Palace — guided",
+            "type": "single_flat_price",
+            "guided": true,
+            "validity": {
+              "days": "Monday–Sunday",
+              "tour_start_times": ["11:00", "13:00", "15:00"]
+            },
+            "purchase": {
+              "box_office": "Not sold at box office",
+              "online_only": true,
+              "online_url": "https://muzeu.ro"
+            },
+            "prices_eur": {
+              "single_price": { "box_office": "—", "online": "€7" }
+            },
+            "official_price_ron": { "online": 35 }
           }
+        ]
+      },
+      "representative_halls_tour": {
+        "id": "representative_halls_tour_self_guided",
+        "name": "Tour: Honor Hall | Voivodes' Room | Henri Coandă Room",
+        "subtitle": "Representative halls of the Palace — self-guided",
+        "halls": ["Honor Hall", "Voivodes' Room", "Henri Coandă Room"],
+        "type": "single_flat_price",
+        "guided": false,
+        "validity": {
+          "days": "Monday–Sunday",
+          "hours": "09:00–22:00"
+        },
+        "purchase": {
+          "box_office": "Not sold at box office",
+          "online_only": true,
+          "online_url": "https://muzeu.ro"
+        },
+        "prices_eur": {
+          "single_price": { "box_office": "—", "online": "€4" }
         }
       },
       "representative_halls_tour_guided": {
-        "name": "Guided tour: Honor Hall | Voivodes' Room | Henri Coandă Room",
-        "description": "Representative halls of the Palace of Culture (with guidance).",
-        "schedule": "Daily at 11:00, 13:00, 15:00.",
-        "purchase": {
-          "box_office": "Not available",
-          "online_only": true,
-          "online_note": "Available online via Muzeu.ro."
+        "id": "representative_halls_tour_guided",
+        "name": "Tour: Honor Hall | Voivodes' Room | Henri Coandă Room — with guide",
+        "subtitle": "Representative halls of the Palace — guided",
+        "halls": ["Honor Hall", "Voivodes' Room", "Henri Coandă Room"],
+        "type": "single_flat_price",
+        "guided": true,
+        "validity": {
+          "days": "Monday–Sunday",
+          "tour_start_times": ["11:00", "13:00", "15:00"]
         },
-        "prices": {
-          "single_price": {
-            "box_office": "—",
-            "online": "35 lei"
-          }
+        "purchase": {
+          "box_office": "Not sold at box office",
+          "online_only": true,
+          "online_url": "https://muzeu.ro"
+        },
+        "prices_eur": {
+          "single_price": { "box_office": "—", "online": "€7" }
         }
       },
       "museum_guiding_fee_per_museum_per_group": {
         "description": "Guidance in museums is offered on request for groups of up to 30 people. Larger groups are split into smaller groups and pay accordingly.",
-        "prices": {
-          "box_office": "100 lei",
-          "online": "90 lei"
+        "prices_eur": {
+          "box_office": "€20",
+          "online": "€18"
         },
         "foreign_language_guidance": {
           "available_with_appointment": true,
@@ -140,7 +211,7 @@
       "audio_guide_rental": {
         "available": true,
         "languages": ["Romanian", "English"],
-        "price": "15 lei",
+        "price_eur": "€3",
         "payment": "Paid at the ticket office.",
         "pickup_return": "Souvenir shop / ticket office."
       }
@@ -199,6 +270,16 @@
       "list": [
         {
           "name": "Art Museum",
+          "visit_ticket": {
+            "currency": "EUR",
+            "prices_eur": {
+              "full_ticket": { "box_office": "€6", "online": "€5" },
+              "reduced_50_percent": { "box_office": "€3", "online": "€2.50" },
+              "reduced_75_percent": { "box_office": "€1.50", "online": "€1.25" },
+              "free_ticket": { "box_office": "€0", "online": "€0" }
+            },
+            "also_includes_halls": ["Honor Hall", "Voivodes' Room", "Henri Coandă Room"]
+          },
           "founded": 1860,
           "note": "Oldest and largest art collection in Romania",
           "artworks": 8700,
@@ -241,6 +322,16 @@
         },
         {
           "name": "Moldavia's History Museum",
+          "visit_ticket": {
+            "currency": "EUR",
+            "prices_eur": {
+              "full_ticket": { "box_office": "€6", "online": "€5" },
+              "reduced_50_percent": { "box_office": "€3", "online": "€2.50" },
+              "reduced_75_percent": { "box_office": "€1.50", "online": "€1.25" },
+              "free_ticket": { "box_office": "€0", "online": "€0" }
+            },
+            "also_includes_halls": ["Honor Hall", "Voivodes' Room", "Henri Coandă Room"]
+          },
           "founded": 1916,
           "objects": 48000,
           "location": "West wing of ground floor",
@@ -329,6 +420,16 @@
         },
         {
           "name": "Ethnographic Museum of Moldavia",
+          "visit_ticket": {
+            "currency": "EUR",
+            "prices_eur": {
+              "full_ticket": { "box_office": "€6", "online": "€5" },
+              "reduced_50_percent": { "box_office": "€3", "online": "€2.50" },
+              "reduced_75_percent": { "box_office": "€1.50", "online": "€1.25" },
+              "free_ticket": { "box_office": "€0", "online": "€0" }
+            },
+            "also_includes_halls": ["Honor Hall", "Voivodes' Room", "Henri Coandă Room"]
+          },
           "founded": 1943,
           "objects": 13000,
           "location": "West side, first and second floor",
@@ -383,6 +484,16 @@
         },
         {
           "name": "Ștefan Procopiu Science and Technique Museum",
+          "visit_ticket": {
+            "currency": "EUR",
+            "prices_eur": {
+              "full_ticket": { "box_office": "€6", "online": "€5" },
+              "reduced_50_percent": { "box_office": "€3", "online": "€2.50" },
+              "reduced_75_percent": { "box_office": "€1.50", "online": "€1.25" },
+              "free_ticket": { "box_office": "€0", "online": "€0" }
+            },
+            "also_includes_halls": ["Honor Hall", "Voivodes' Room", "Henri Coandă Room"]
+          },
           "founded": 1955,
           "original_name": "Polytechnical Museum",
           "renamed": 1994,

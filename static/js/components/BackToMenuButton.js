@@ -1,5 +1,6 @@
 export class BackToMenuButton extends HTMLElement {
     connectedCallback() {
+        if (this.querySelector(".back-to-menu-btn")) return;
         const template = document.getElementById("back-to-menu-button-template");
         if (!template) {
             console.error("Back to menu button template not found");

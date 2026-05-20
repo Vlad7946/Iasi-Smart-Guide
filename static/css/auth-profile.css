@@ -717,10 +717,12 @@
 }
 
 .theme-navy .chat-messages {
-    background: rgba(255, 255, 255, 0.16) !important;
-    border: 1px solid var(--guide-panel-border) !important;
+    background: transparent !important;
+    border: none !important;
     border-bottom: none !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    box-shadow: none !important;
+    padding-top: 0.5rem;
+    padding-bottom: 0.35rem;
 }
 
 .theme-navy .message.assistant-message .message-content,

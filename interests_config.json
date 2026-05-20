@@ -18,7 +18,7 @@
       "description": "Roman antiquity, Dacian heritage, archaeological finds",
       "categories": ["history"],
       "room_ids": ["history_museum", "lapidarium"],
-      "keywords": ["roman", "rome", "imperiu", "dacia", "dacian", "antiquity", "archaeological", "lapidarium", "coins", "amphora"]
+      "keywords": ["roman empire", "imperiul roman", "imperiu roman", "imperial roman", "rome antiquity", "dacia", "dacian", "lapidarium", "legion", "amphora", "barbosi", "aurul antic"]
     },
     {
       "id": "art",
@@ -414,7 +414,7 @@
       "id": "world_wars",
       "label": "World Wars",
       "label_ro": "Războaiele mondiale",
-      "icon": "fa-helmet-battle",
+      "icon": "fa-person-rifle",
       "description": "WWI, WWII, memorial heritage",
       "categories": ["history"],
       "room_ids": ["history_museum"],
@@ -499,6 +499,26 @@
       "categories": ["art", "history"],
       "room_ids": ["honor_hall", "palace_clock_tower"],
       "keywords": ["night", "seara", "event", "eveniment", "concert", "special opening", "tour"]
+    },
+    {
+      "id": "great_union",
+      "label": "Great Union & Nation",
+      "label_ro": "Marea Unire și națiune",
+      "icon": "fa-flag-checkered",
+      "description": "1859, 1918 unification, national identity",
+      "categories": ["history"],
+      "room_ids": ["honor_hall", "voivodes_hall", "history_museum"],
+      "keywords": ["union", "unire", "1918", "1859", "romania", "moldavia", "independence", "national", "great union"]
+    },
+    {
+      "id": "printing",
+      "label": "Print & Press",
+      "label_ro": "Tipar și presă",
+      "icon": "fa-newspaper",
+      "description": "Books, newspapers, early Moldavian printing",
+      "categories": ["history", "art"],
+      "room_ids": ["history_museum", "art_museum"],
+      "keywords": ["print", "tipar", "press", "presa", "newspaper", "ziar", "book", "publishing", "manuscript"]
     }
   ],
   "visit_durations": [

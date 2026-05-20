@@ -24,9 +24,14 @@ export class ChatArea extends HTMLElement {
     }
     scrollToBottom() {
         const container = this.querySelector(".chat-messages");
-        if (container) {
+        if (!container) return;
+        const scroll = () => {
             container.scrollTop = container.scrollHeight;
-        }
+        };
+        requestAnimationFrame(() => {
+            scroll();
+            requestAnimationFrame(scroll);
+        });
     }
     addMessage(type, content, isHtml = false, options = {}) {
         const msg = MessageFactory.createMessage(type, content, isHtml);

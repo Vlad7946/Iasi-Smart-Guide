@@ -8,16 +8,17 @@
     <meta property="og:title" content="Iași Smart Guide">
     <meta property="og:description" content="AI-guided tours of the Palace of Culture, transport routes, and exhibitions for international visitors.">
     <meta property="og:type" content="website">
-    <title>Iași Smart Guide · Palace of Culture</title>
+    <title>Iași Smart Guide</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=TASA+Orbiter:wght@400..800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}?v=1.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}?v=1.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=4.1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=8.1">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/auth-profile.css') }}?v=6.1">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile-pro.css') }}?v=2.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile-pro.css') }}?v=2.4">
 </head>
 <body>
     <!-- AUTH VIEW -->
@@ -265,12 +266,8 @@
     <!-- PALACE GUIDE VIEW -->
     <div class="app-view hidden" id="palaceGuideView">
         <main class="app-container gradient-background theme-navy" data-sidebar-state="closed">
-            <banner-element
-                    title="Palace of Culture"
-                    subtitle="Explore Iași's Cultural Landmark">
+            <banner-element class="guide-compact-banner">
                 <toggle-menu-button></toggle-menu-button>
-                <reload-button></reload-button>
-                <back-to-menu-button></back-to-menu-button>
             </banner-element>
             <sidebar-element data-state="closed">
                 <close-sidebar-button></close-sidebar-button>
@@ -288,12 +285,8 @@
     <!-- TRANSPORT GUIDE VIEW -->
     <div class="app-view hidden" id="transportGuideView">
         <main class="app-container gradient-background theme-navy" data-sidebar-state="closed">
-            <banner-element
-                    title="Public Transportation"
-                    subtitle="Iași Transport Routes & Schedules">
+            <banner-element class="transport-compact-banner">
                 <toggle-menu-button></toggle-menu-button>
-                <reload-button></reload-button>
-                <back-to-menu-button></back-to-menu-button>
             </banner-element>
             <transport-sidebar-element data-state="closed">
                 <close-sidebar-button></close-sidebar-button>
@@ -301,6 +294,19 @@
                 <transport-sidebar-filter></transport-sidebar-filter>
             </transport-sidebar-element>
             <transport-guide>
+                <div class="chat-messages" id="transportChatMessages">
+                    <div class="messages-slot">
+                        <div class="message assistant-message welcome-banner">
+                            <div class="message-content">
+                                <p>I'm your personal transportation expert for Iași. Ask about a line (e.g. <strong>tell me about tram 3</strong>) to see a live map, stops, and GPS vehicles from CTP Open Data.</p>
+                                <p id="transportLiveStatus" class="transport-live-status">Checking live routes…</p>
+                                <div class="welcome-tips">
+                                    <p><strong>Getting Started:</strong> Ask which lines are running now, live tram/bus positions, schedules, or fares.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <chat-input></chat-input>
             </transport-guide>
         </main>
@@ -310,12 +316,8 @@
     <!-- EXHIBITIONS GUIDE VIEW -->
     <div class="app-view hidden" id="exhibitionsGuideView">
         <main class="app-container gradient-background theme-navy" data-sidebar-state="closed">
-            <banner-element
-                    title="Temporary Exhibitions"
-                    subtitle="Current & Upcoming Events">
+            <banner-element class="guide-compact-banner">
                 <toggle-menu-button></toggle-menu-button>
-                <reload-button></reload-button>
-                <back-to-menu-button></back-to-menu-button>
             </banner-element>
             <exhibitions-sidebar-element data-state="closed">
                 <close-sidebar-button></close-sidebar-button>
@@ -360,7 +362,17 @@
 
     <template id="sidebar-template">
         <div class="search-filter-slot">
-            <h2 class="sidebar-title">Explore Rooms</h2>
+            <div class="guide-sidebar-head">
+                <h2 class="sidebar-title">Explore Rooms</h2>
+                <div class="guide-sidebar-actions">
+                    <button type="button" class="icon-btn guide-head-btn" data-guide-action="back" title="Back to Menu" aria-label="Back to Menu">
+                        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="icon-btn guide-head-btn" data-guide-action="reset" title="Start New Chat" aria-label="Reset chat">
+                        <i class="fas fa-sync-alt" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
         </div>
         <div class="rooms-slot" id="roomsList"></div>
     </template>
@@ -395,7 +407,17 @@
     <!-- TRANSPORT SIDEBAR TEMPLATES -->
     <template id="transport-sidebar-template">
         <div class="search-filter-slot">
-            <h2 class="sidebar-title">Explore Routes</h2>
+            <div class="guide-sidebar-head">
+                <h2 class="sidebar-title">Explore Routes</h2>
+                <div class="guide-sidebar-actions">
+                    <button type="button" class="icon-btn guide-head-btn" data-guide-action="back" title="Back to Menu" aria-label="Back to Menu">
+                        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="icon-btn guide-head-btn" data-guide-action="reset" title="Start New Chat" aria-label="Reset chat">
+                        <i class="fas fa-sync-alt" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
         </div>
         <div class="routes-slot" id="routesList"></div>
     </template>
@@ -419,7 +441,17 @@
 
     <template id="exhibitions-sidebar-template">
         <div class="search-filter-slot">
-            <h2 class="sidebar-title">Explore Exhibitions</h2>
+            <div class="guide-sidebar-head">
+                <h2 class="sidebar-title">Explore Exhibitions</h2>
+                <div class="guide-sidebar-actions">
+                    <button type="button" class="icon-btn guide-head-btn" data-guide-action="back" title="Back to Menu" aria-label="Back to Menu">
+                        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="icon-btn guide-head-btn" data-guide-action="reset" title="Start New Chat" aria-label="Reset chat">
+                        <i class="fas fa-sync-alt" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
         </div>
         <div class="exhibitions-slot" id="exhibitionsList"></div>
     </template>
@@ -434,12 +466,7 @@
     </template>
 
     <template id="exhibitions-sidebar-filter-template">
-        <span class="filter-tab-slot">
-            <button class="filter-tab active" data-filter="all">All Exhibitions</button>
-            <button class="filter-tab" data-filter="current">Current</button>
-            <button class="filter-tab" data-filter="future">Future</button>
-            <button class="filter-tab" data-filter="past">Past</button>
-        </span>
+        <span class="filter-tab-slot exhibitions-year-tabs" aria-label="Exhibition year"></span>
     </template>
 
     
@@ -554,7 +581,7 @@
                     <input
                             type="text"
                             id="messageInput"
-                            placeholder="Ask me about past, current or future exhibitions..."
+                            placeholder="Ask about an exhibition — title, dates, museum, or year..."
                             autocomplete="off"
                             maxlength="500"
                             class="message-input"
@@ -585,10 +612,10 @@
     <template id="transport-default-message-template">
         <div class="message assistant-message welcome-banner">
             <div class="message-content">
-                <p class="message-title">Welcome to Transport Guide</p>
-                <p>I'm your personal transportation expert for Iași. Ask me about specific routes, bus and tram schedules, fares, how to reach major destinations, or any questions about public transportation in our city.</p>
+                <p>I'm your personal transportation expert for Iași. Ask about a line (e.g. Tram 3, Bus 20) to see a live map, all stops, and GPS vehicles from CTP Open Data.</p>
+                <p id="transportLiveStatus" class="transport-live-status">Checking live routes…</p>
                 <div class="welcome-tips">
-                    <p><strong>Getting Started:</strong> Ask about routes, schedules, or fares below.</p>
+                    <p><strong>Getting Started:</strong> Ask which lines are running now, live tram/bus positions, schedules, or fares.</p>
                 </div>
             </div>
         </div>
@@ -598,9 +625,9 @@
         <div class="message assistant-message welcome-banner">
             <div class="message-content">
                 <p class="message-title">Welcome to Temporary Exhibitions Guide</p>
-                <p>Discover past, current and upcoming exhibitions at Palatul Culturii. Browse the sidebar, then ask for recommendations based on your interests.</p>
+                <p>Browse exhibitions by year (2016–2026) in the sidebar. All titles and answers are in English for international students.</p>
                 <div class="welcome-tips">
-                    <p><strong>Getting Started:</strong> Use filters to browse exhibitions, or ask a question below.</p>
+                    <p><strong>Getting Started:</strong> Pick a year, tap a poster, then ask the assistant for details, dates, and museum wing.</p>
                 </div>
             </div>
         </div>
@@ -668,7 +695,7 @@
                         <div class="menu-pro-card-body">
                             <span class="menu-pro-card-tag">Exhibitions</span>
                             <h2>Temporary exhibitions</h2>
-                            <p>Current, upcoming, and past shows at the palace.</p>
+                            <p>Current, future, and past shows at the palace.</p>
                             <span class="menu-pro-card-cta">Open guide <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
                         </div>
                     </button>
@@ -700,7 +727,10 @@
 
         {#        </T E M P L A T E U R I>          #}
 
-    <script type="module" src="{{ url_for('static', filename='js/main.js') }}?v=4.1"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="{{ url_for('static', filename='js/transport-route-map.js') }}?v=1"></script>
+    <script src="{{ url_for('static', filename='js/transport-live-inline.js') }}?v=15"></script>
+    <script type="module" src="{{ url_for('static', filename='js/main.js') }}?v=8.8"></script>
 
 </body>
 </html>
