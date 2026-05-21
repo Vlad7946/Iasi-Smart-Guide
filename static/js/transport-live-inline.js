@@ -90,7 +90,7 @@
         loading.className = "message assistant-message transport-route-loading";
         loading.innerHTML =
             '<div class="message-content"><p class="transport-preview-loading">' +
-            '<i class="fas fa-spinner fa-spin"></i> Se încarcă date Tranzy…</p></div>';
+            '<i class="fas fa-spinner fa-spin"></i> Tranzy data is loading…</p></div>';
         slot.appendChild(loading);
 
         try {

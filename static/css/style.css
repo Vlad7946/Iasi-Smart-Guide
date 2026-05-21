@@ -702,45 +702,6 @@ exhibitions-sidebar-search{
     }
 }
 
-exhibitions-sidebar-filter{
-    display:grid;
-    grid-row: 3;
-    grid-column: 1 / 23;
-    grid-template-columns: auto;
-    @media(max-width: 768px)
-    {
-        grid-column: 1 / 8;
-        grid-row: 3;
-        display: grid;
-    }
-}
-
-exhibitions-sidebar-filter .filter-tab-slot.exhibitions-year-tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    max-height: none;
-    gap: 0.35rem;
-    padding: 0.35rem 0.5rem 0.45rem;
-    width: 100%;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-    scrollbar-color: var(--accent) transparent;
-}
-
-exhibitions-sidebar-filter .filter-tab-slot.exhibitions-year-tabs::-webkit-scrollbar {
-    height: 4px;
-}
-
-exhibitions-sidebar-filter .filter-tab-slot.exhibitions-year-tabs::-webkit-scrollbar-thumb {
-    background: var(--accent);
-    border-radius: 4px;
-}
-
-exhibitions-sidebar-filter .filter-tab-slot.exhibitions-year-tabs .filter-tab {
-    flex-shrink: 0;
-}
-
 .exhibitions-empty-hint {
     margin: 0.75rem 0.5rem;
     font-size: 0.8rem;
@@ -749,7 +710,7 @@ exhibitions-sidebar-filter .filter-tab-slot.exhibitions-year-tabs .filter-tab {
 }
 
 .exhibitions-slot{
-    grid-row: 4 / 14;
+    grid-row: 3 / 14;
     grid-column: 1 / -1;
     width: 100%;
     box-sizing: border-box;
@@ -764,7 +725,7 @@ exhibitions-sidebar-filter .filter-tab-slot.exhibitions-year-tabs .filter-tab {
     @media(max-width: 768px)
     {
         grid-column: 1 / -1;
-        grid-row: 4 / 19;
+        grid-row: 3 / 19;
     }
 }
 
@@ -830,6 +791,22 @@ exhibition-item {
     color: #3f556d;
     text-transform: uppercase;
     letter-spacing: 0.6px;
+}
+
+.exhibition-year {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 2;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--primary-dark);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
 .routes-slot{
@@ -1370,7 +1347,6 @@ transport-guide .tranzy-live-panel {
 #palaceGuideView sidebar-search,
 #palaceGuideView sidebar-filter,
 #exhibitionsGuideView exhibitions-sidebar-search,
-#exhibitionsGuideView exhibitions-sidebar-filter,
 #transportGuideView transport-sidebar-search,
 #transportGuideView transport-sidebar-filter {
     grid-row: unset !important;

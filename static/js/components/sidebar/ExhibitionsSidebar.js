@@ -37,16 +37,11 @@ export class ExhibitionsSidebar extends HTMLElement {
         });
 
         this.exhibitions = [];
-        this.filter = "2026";
         this.search = "";
         this.exhibitionsSlot = this.querySelector(".exhibitions-slot");
 
         this.addEventListener("search-change", (e) => {
             this.search = e.detail;
-            this.update();
-        });
-        this.addEventListener("filter-change", (e) => {
-            this.filter = e.detail;
             this.update();
         });
     }
@@ -62,19 +57,12 @@ export class ExhibitionsSidebar extends HTMLElement {
     }
 
     getFilteredExhibitions() {
-        const list = this.exhibitions.filter(
-            (exhibition) => this.matchesFilter(exhibition) && this.matchesSearch(exhibition)
-        );
+        const list = this.exhibitions.filter((exhibition) => this.matchesSearch(exhibition));
         return list.sort((a, b) => {
             const byYear = this.exhibitionYear(b).localeCompare(this.exhibitionYear(a));
             if (byYear !== 0) return byYear;
             return (a.title || "").localeCompare(b.title || "", undefined, { sensitivity: "base" });
         });
-    }
-
-    matchesFilter(exhibition) {
-        if (!this.filter) return true;
-        return this.exhibitionYear(exhibition) === String(this.filter);
     }
 
     matchesSearch(exhibition) {
@@ -108,7 +96,7 @@ export class ExhibitionsSidebar extends HTMLElement {
         if (!exhibitions.length) {
             const empty = document.createElement("p");
             empty.className = "exhibitions-empty-hint";
-            empty.textContent = `No exhibitions listed for ${this.filter}. Try another year or clear search.`;
+            empty.textContent = "No exhibitions match your search. Clear the search box to see all shows.";
             this.exhibitionsSlot.appendChild(empty);
             return;
         }
@@ -120,6 +108,8 @@ export class ExhibitionsSidebar extends HTMLElement {
             item.setAttribute("museum", exhibition.museum);
             item.setAttribute("status", exhibition.status || "");
             item.setAttribute("category", exhibition.category || "");
+            const year = this.exhibitionYear(exhibition);
+            if (year) item.setAttribute("year", year);
             if (exhibition.image_url) {
                 item.setAttribute("image_url", exhibition.image_url);
             }

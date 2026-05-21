@@ -22,7 +22,6 @@ import '/static/js/components/sidebar/TransportSidebarSearch.js';
 import '/static/js/components/sidebar/TransportSidebarFilter.js';
 import '/static/js/components/sidebar/ExhibitionsSidebar.js';
 import '/static/js/components/sidebar/ExhibitionsSidebarSearch.js';
-import '/static/js/components/sidebar/ExhibitionsSidebarFilter.js';
 import '/static/js/components/sidebar/ExhibitionItem.js';
 import '/static/js/components/chatarea/ChatArea.js';
 import '/static/js/components/chatarea/DefaultMessage.js';

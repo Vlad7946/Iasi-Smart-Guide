@@ -322,7 +322,6 @@
             <exhibitions-sidebar-element data-state="closed">
                 <close-sidebar-button></close-sidebar-button>
                 <exhibitions-sidebar-search></exhibitions-sidebar-search>
-                <exhibitions-sidebar-filter></exhibitions-sidebar-filter>
             </exhibitions-sidebar-element>
             <exhibitions-guide>
                 <chat-input></chat-input>
@@ -465,11 +464,6 @@
         />
     </template>
 
-    <template id="exhibitions-sidebar-filter-template">
-        <span class="filter-tab-slot exhibitions-year-tabs" aria-label="Exhibition year"></span>
-    </template>
-
-    
     <template id="route-item-template">
         <div class="route-item">
             <div class="route-badge">
@@ -501,6 +495,7 @@
 
     <template id="exhibition-item-template">
         <div class="exhibition-item">
+            <span class="exhibition-year" aria-label="Exhibition year"></span>
             <div class="exhibition-content">
                 <div class="exhibition-title"></div>
                 <div class="exhibition-museum"></div>
@@ -625,9 +620,9 @@
         <div class="message assistant-message welcome-banner">
             <div class="message-content">
                 <p class="message-title">Welcome to Temporary Exhibitions Guide</p>
-                <p>Browse exhibitions by year (2016–2026) in the sidebar. All titles and answers are in English for international students.</p>
+                <p>Browse all temporary exhibitions (2016–2026) in the sidebar — each poster shows its year. All titles and answers are in English for international students.</p>
                 <div class="welcome-tips">
-                    <p><strong>Getting Started:</strong> Pick a year, tap a poster, then ask the assistant for details, dates, and museum wing.</p>
+                    <p><strong>Getting Started:</strong> Tap a poster, then ask the assistant for details, dates, and museum wing.</p>
                 </div>
             </div>
         </div>

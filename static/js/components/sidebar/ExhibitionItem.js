@@ -15,9 +15,17 @@ export class ExhibitionItem extends HTMLElement {
         const title = this.getAttribute("title") || "";
         const museum = this.getAttribute("museum") || "";
         const status = this.getAttribute("status") || "";
+        const year = this.getAttribute("year") || "";
         const startDate = this.getAttribute("start_date") || "";
         const endDate = this.getAttribute("end_date") || "";
         const imageUrl = this.getAttribute("image_url") || "";
+
+        const yearEl = clone.querySelector(".exhibition-year");
+        if (year && yearEl) {
+            yearEl.textContent = year;
+        } else if (yearEl) {
+            yearEl.hidden = true;
+        }
 
         clone.querySelector(".exhibition-title").textContent = title;
         clone.querySelector(".exhibition-museum").textContent = museum;
