@@ -418,18 +418,6 @@ transport-sidebar-search{
         display: grid;
     }
 }
-transport-sidebar-filter{
-    display:grid;
-    grid-row: 3;
-    grid-column: 1 / 23;
-    grid-template-columns: auto;
-    @media(max-width: 768px)
-    {
-        grid-column: 1 / 8;
-        grid-row: 3;
-        display: grid;
-    }
-}
 .filter-tab-slot{
     display: flex;
     gap: 0.4rem;
@@ -810,7 +798,7 @@ exhibition-item {
 }
 
 .routes-slot{
-    grid-row: 4 / 14;
+    grid-row: 3 / 14;
     grid-column: 1 / -1;
     width: 100%;
     box-sizing: border-box;
@@ -825,7 +813,7 @@ exhibition-item {
     @media(max-width: 768px)
     {
         grid-column: 1 / -1;
-        grid-row: 4 / 19;
+        grid-row: 3 / 19;
     }
 }
 
@@ -1347,8 +1335,7 @@ transport-guide .tranzy-live-panel {
 #palaceGuideView sidebar-search,
 #palaceGuideView sidebar-filter,
 #exhibitionsGuideView exhibitions-sidebar-search,
-#transportGuideView transport-sidebar-search,
-#transportGuideView transport-sidebar-filter {
+#transportGuideView transport-sidebar-search {
     grid-row: unset !important;
     grid-column: unset !important;
     display: block !important;

@@ -37,16 +37,11 @@ export class TransportSidebar extends HTMLElement {
         });
 
         this.routes = [];
-        this.filter = "all";
         this.search = "";
         this.routesSlot = this.querySelector(".routes-slot");
 
         this.addEventListener("search-change", (e) => {
             this.search = e.detail;
-            this.update();
-        });
-        this.addEventListener("filter-change", (e) => {
-            this.filter = e.detail;
             this.update();
         });
     }
@@ -57,16 +52,7 @@ export class TransportSidebar extends HTMLElement {
     }
 
     getFilteredRoutes() {
-        return this.routes.filter((route) => {
-            return this.matchesFilter(route) && this.matchesSearch(route);
-        });
-    }
-
-    matchesFilter(route) {
-        if (this.filter === "all") return true;
-        if (this.filter === "tram") return route.type === "tram";
-        if (this.filter === "bus") return route.type === "bus";
-        return false;
+        return this.routes.filter((route) => this.matchesSearch(route));
     }
 
     matchesSearch(route) {

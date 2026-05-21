@@ -19,7 +19,6 @@ import '/static/js/components/sidebar/Sidebar.js';
 import '/static/js/components/sidebar/RouteItem.js';
 import '/static/js/components/sidebar/TransportSidebar.js';
 import '/static/js/components/sidebar/TransportSidebarSearch.js';
-import '/static/js/components/sidebar/TransportSidebarFilter.js';
 import '/static/js/components/sidebar/ExhibitionsSidebar.js';
 import '/static/js/components/sidebar/ExhibitionsSidebarSearch.js';
 import '/static/js/components/sidebar/ExhibitionItem.js';
