@@ -979,6 +979,7 @@ chat-input .input-section {
     flex-shrink: 0;
 }
 
+
 chat-area > .chat-messages,
 transport-guide > .chat-messages,
 exhibitions-guide > .chat-messages {

@@ -31,28 +31,6 @@
         if (welcome) welcome.classList.remove("is-collapsed");
     }
 
-    async function refreshWelcomeLiveStatus() {
-        var status = document.getElementById("transportLiveStatus");
-        if (!status) return;
-        try {
-            var res = await fetch("/api/transport-realtime?t=" + Date.now());
-            var d = await res.json();
-            if (!d.configured) {
-                status.textContent = "Live GPS: add TRANZY_API_KEY in .env";
-                return;
-            }
-            if (d.error) {
-                status.textContent = "Live GPS error: " + d.error;
-                return;
-            }
-            status.textContent =
-                "Live GPS: " + (d.total_vehicles || 0) + " vehicles tracked on the network.";
-            status.classList.add("is-live");
-        } catch {
-            status.textContent = "Could not load live status.";
-        }
-    }
-
     window.hideTranzyLive = function () {
         clearRouteCards();
         showWelcome();
@@ -127,14 +105,11 @@
 
     document.addEventListener("DOMContentLoaded", function () {
         showWelcome();
-        refreshWelcomeLiveStatus();
-        setInterval(refreshWelcomeLiveStatus, 30000);
     });
 
     document.addEventListener("navigate", function (e) {
         if (e.detail && e.detail.section === "transport-guide") {
             showWelcome();
-            setTimeout(refreshWelcomeLiveStatus, 150);
         }
     });
 

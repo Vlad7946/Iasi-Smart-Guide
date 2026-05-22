@@ -136,50 +136,22 @@ export class TransportGuide extends HTMLElement {
                 this.messagesSlot.prepend(defaultMsgTemplate.content.cloneNode(true))
             }
         }
-        this.refreshLiveStatus()
-        this._liveStatusTimer = setInterval(() => this.refreshLiveStatus(), 30000)
         if (window.hideTranzyLive) window.hideTranzyLive()
-    }
-
-    refreshLiveStatus() {
-        const el = this.querySelector('#transportLiveStatus')
-        if (!el) return
-        fetch(`/api/transport-realtime?t=${Date.now()}`)
-            .then((res) => res.json())
-            .then((data) => {
-                if (!data.configured) {
-                    el.textContent = 'Live GPS: add TRANZY_API_KEY in .env'
-                    return
-                }
-                if (data.error) {
-                    el.textContent = `Live GPS error: ${data.error}`
-                    return
-                }
-                el.textContent = `Live GPS: ${data.total_vehicles || 0} vehicles tracked.`
-                el.classList.add('is-live')
-            })
-            .catch(() => {
-                el.textContent = 'Could not load live status.'
-            })
     }
 
     disconnectedCallback() {}
 
     async refreshTranzyPanel() {
         const body = this.tranzyPanelBody || this.querySelector('#tranzyLivePanelBody')
-        const status = this.querySelector('#transportLiveStatus')
         try {
             const res = await fetch(`/api/transport-realtime?t=${Date.now()}`)
             const data = await res.json()
             if (!data.configured) {
-                const msg = 'Tranzy: add TRANZY_API_KEY in .env and restart server.'
-                if (body) body.innerHTML = `<p class="tranzy-panel-error">${msg}</p>`
-                if (status) status.textContent = msg
+                if (body) body.innerHTML = ''
                 return
             }
             if (data.error) {
                 if (body) body.innerHTML = `<p class="tranzy-panel-error">${escapeHtml(data.error)}</p>`
-                if (status) status.textContent = data.error
                 return
             }
             const trams = (data.tram_routes_active || []).slice(0, 5).join(', ') || '—'
@@ -189,14 +161,9 @@ export class TransportGuide extends HTMLElement {
                 `${data.total_vehicles || 0} vehicule GPS · ${data.routes_in_service || 0} linii · ${t}`
             if (body.tagName === 'SPAN') body.textContent = line
             else if (body) body.textContent = line
-            if (status) {
-                status.textContent = `Live GPS: ${data.total_vehicles || 0} vehicles tracked.`
-                status.classList.add('is-live')
-            }
         } catch {
             const err = 'Could not reach Tranzy API. Is the server running on port 5001?'
             if (body) body.innerHTML = `<p class="tranzy-panel-error">${err}</p>`
-            if (status) status.textContent = err
         }
     }
 
