@@ -442,6 +442,19 @@ Remember: You're helping tourists and locals navigate Iași's public transportat
 """
     return system_prompt
 
+def _is_exhibition_listing_question(msg: str) -> bool:
+    """Broad questions that should return the current/year overview, not keyword search."""
+    if not msg:
+        return False
+    patterns = [
+        r"\b(what|which|ce|care|cate|how many)\b.*\b(expo|exhibition)",
+        r"\b(expo|exhibition).*\b(exist|sunt|are|there|available|open|have)\b",
+        r"\b(list|show|tell)\b.*\b(expo|exhibition)",
+        r"\b(expo|exhibition).*\b(all|now|today|current)\b",
+    ]
+    return any(re.search(p, msg) for p in patterns)
+
+
 def _filter_exhibitions_for_prompt(exhibitions: list, user_message: str | None) -> list:
     """Select a small relevant subset so the model prompt stays within context limits."""
     if not exhibitions:
@@ -451,6 +464,10 @@ def _filter_exhibitions_for_prompt(exhibitions: list, user_message: str | None) 
     stop = {
         "about", "what", "when", "where", "which", "tell", "show", "exhibition",
         "exhibitions", "palace", "culture", "iasi", "temporary", "guide",
+        "there", "exist", "exists", "existing", "available", "any", "some",
+        "have", "currently", "current", "open", "today", "now", "all", "many",
+        "give", "list", "please", "could", "would", "like", "know", "me",
+        "expozitii", "expozitie", "exista", "sunt", "care", "cate", "suntem",
     }
     years_in_msg = [int(y) for y in re.findall(r"\b(20\d{2})\b", msg)]
 
@@ -460,7 +477,10 @@ def _filter_exhibitions_for_prompt(exhibitions: list, user_message: str | None) 
         if matched:
             return matched[:60]
 
-    tokens = [t for t in re.findall(r"[a-z]{4,}", msg) if t not in stop]
+    if _is_exhibition_listing_question(msg):
+        tokens = []
+    else:
+        tokens = [t for t in re.findall(r"[a-z]{4,}", msg) if t not in stop]
     if tokens:
         scored = []
         for ex in exhibitions:
@@ -473,7 +493,10 @@ def _filter_exhibitions_for_prompt(exhibitions: list, user_message: str | None) 
                 scored.append((score, ex))
         if scored:
             scored.sort(key=lambda item: (-item[0], item[1].get("title", "")))
-            return [ex for _, ex in scored[:40]]
+            top_score = scored[0][0]
+            # Ignore weak single-token matches (e.g. "there" in a title).
+            if top_score >= 2 or len(tokens) >= 2 or len(scored) >= 3:
+                return [ex for _, ex in scored[:40]]
 
     current_year = now_iasi().year
     current = [e for e in exhibitions if e.get("status") == "current"]
