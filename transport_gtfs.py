@@ -715,6 +715,51 @@ def is_network_size_question(message: str | None) -> bool:
     return bool(_NETWORK_SIZE_QUESTION_RE.search(message or ""))
 
 
+_LINE_OVERVIEW_PATTERNS = (
+    re.compile(r"\btell\s+me\s+about\b", re.I),
+    re.compile(r"\bwhat\s+is\b", re.I),
+    re.compile(r"\binfo(?:rmation)?\s+(?:on|about)\b", re.I),
+    re.compile(r"\bdescribe\b", re.I),
+    re.compile(r"\bdetails?\s+(?:on|about|for)\b", re.I),
+    re.compile(
+        r"\babout\s+(?:the\s+)?(?:route|line|tram|bus|ruta|linia)\b",
+        re.I,
+    ),
+)
+
+_LINE_PLANNING_HINTS = (
+    "how do i",
+    "how to get",
+    "directions",
+    " from ",
+    " to ",
+    "transfer",
+    "closest stop",
+    "near ",
+    "get to",
+    "reach ",
+    "plan a trip",
+    "navigate",
+    "which stop",
+)
+
+
+def is_line_overview_question(
+    message: str | None, route_details: list | None = None
+) -> bool:
+    """True when the user asks about a line and the live route card is enough."""
+    if not message or not route_details:
+        return False
+    if not extract_route_queries(message):
+        return False
+    lower = message.lower()
+    if any(h in lower for h in _LINE_PLANNING_HINTS):
+        return False
+    if any(p.search(lower) for p in _LINE_OVERVIEW_PATTERNS):
+        return True
+    return len(lower.split()) <= 10
+
+
 def build_network_size_answer(
     data: dict,
     *,

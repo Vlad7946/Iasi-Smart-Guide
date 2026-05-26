@@ -12,6 +12,16 @@
         if (!message) return null;
         var m = message.match(/\b(tram|bus|trolley|troley)(?:vai|ul)?\s*(\d+[a-z*]?)/i);
         if (m) return (m[1] + " " + m[2]).toLowerCase();
+        m = message.match(/\b(?:line|route|ruta|linia)\s*(\d+[a-z*]?)\b/i);
+        if (m) return "route " + m[1].toLowerCase();
+        m = message.match(
+            /\babout\s+(?:the\s+)?(?:(tram|bus|route|line|ruta|linia)\s+)?(\d+[a-z*]?)\b/i
+        );
+        if (m) {
+            var kind = (m[1] || "route").toLowerCase();
+            if (kind === "line" || kind === "ruta" || kind === "linia") kind = "route";
+            return kind + " " + m[2].toLowerCase();
+        }
         return null;
     }
 
@@ -92,7 +102,7 @@
             var nf = document.createElement("div");
             nf.className = "message assistant-message";
             nf.innerHTML =
-                '<div class="message-content"><p class="tranzy-panel-error">Linia nu a fost găsită.</p></div>';
+                '<div class="message-content"><p class="tranzy-panel-error">Linia nu a fost găsită în Tranzy.</p></div>';
             slot.appendChild(nf);
             return false;
         } catch (e) {
@@ -111,14 +121,6 @@
         if (e.detail && e.detail.section === "transport-guide") {
             showWelcome();
         }
-    });
-
-    document.addEventListener("chat-submit", function (e) {
-        var view = document.getElementById("transportGuideView");
-        if (!view || view.classList.contains("hidden")) return;
-        var msg = (typeof e.detail === "string" ? e.detail : "").trim();
-        var query = extractLineQuery(msg);
-        if (query) loadLiveLine(query);
     });
 
     document.addEventListener("chat-response", function (e) {

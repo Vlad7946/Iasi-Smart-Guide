@@ -22,7 +22,9 @@ from interest_matching import (
     score_exhibition as _score_exhibition,
 )
 from transport_realtime import (
+    TRANZY_API_KEY,
     build_live_snapshot,
+    fetch_live_routes,
     format_iasi_clock,
     format_live_context_for_prompt,
     get_realtime_api_payload,
@@ -36,6 +38,8 @@ from transport_gtfs import (
     build_network_size_answer,
     build_transport_network_summary,
     correct_transport_route_counts,
+    extract_route_queries,
+    is_line_overview_question,
     is_network_size_question,
     render_route_cards_html,
 )
@@ -987,8 +991,15 @@ def chat():
         route_details = build_route_details_for_message(user_message)
         live_cards_html = render_route_cards_html(route_details)
 
-        # Get response from DeepSeek
-        response_text, success = get_deepseek_response(user_message)
+        cards_only = (
+            current_guide == "transport"
+            and route_details
+            and is_line_overview_question(user_message, route_details)
+        )
+        if cards_only:
+            response_text, success = "", True
+        else:
+            response_text, success = get_deepseek_response(user_message)
         
         return jsonify({
             'response': response_text,
@@ -1164,8 +1175,32 @@ def get_transport_live_cards_api():
         message = (request.args.get('message') or '').strip()
         if not message:
             return jsonify({'error': 'Missing message parameter'}), 400
+
+        if not TRANZY_API_KEY:
+            return jsonify({
+                'error': (
+                    'Tranzy API key is not set on this server. '
+                    'Add TRANZY_API_KEY in Railway Variables (same value as in your local .env), '
+                    'then redeploy.'
+                ),
+                'configured': False,
+            }), 503
+
+        queries = extract_route_queries(message)
+        if not queries:
+            return jsonify({'error': 'Could not detect a tram/bus line in the message.'}), 400
+
         route_details = build_route_details_for_message(message)
         html = render_route_cards_html(route_details)
+        if not html:
+            _, routes_err = fetch_live_routes()
+            if routes_err:
+                return jsonify({'error': f'Tranzy API error: {routes_err}'}), 502
+            return jsonify({
+                'error': 'Line not found in Tranzy GTFS.',
+                'queries': queries,
+            }), 404
+
         return jsonify({
             'html': html,
             'route_details': route_details,

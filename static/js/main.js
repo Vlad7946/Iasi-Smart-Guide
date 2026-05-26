@@ -300,10 +300,8 @@ document.addEventListener("chat-submit", async (e) => {
             : null;
 
     isLoading = true;
-    if (!lineQuery) {
-        conversation.push({ role: "user", content: message });
-        chat.addMessage("user", message);
-    }
+    conversation.push({ role: "user", content: message });
+    chat.addMessage("user", message);
 
     if (lineQuery && typeof window.loadTranzyLine === "function") {
         try {
@@ -333,20 +331,24 @@ document.addEventListener("chat-submit", async (e) => {
         });
         const data = await res.json();
 
-        const reply = data.response || "No response";
-        conversation.push({ role: "assistant", content: reply });
+        const reply = (data.response || "").trim();
         const host = transportHost && onTransport ? transportHost : chat;
-        host.addMessage("assistant", reply);
+        if (reply) {
+            conversation.push({ role: "assistant", content: reply });
+            host.addMessage("assistant", reply);
+        }
 
-        document.dispatchEvent(
-            new CustomEvent("chat-response", {
-                detail: {
-                    live_cards_html: data.live_cards_html || "",
-                    route_details: data.route_details || [],
-                    guide: data.guide,
-                },
-            })
-        );
+        if (data.live_cards_html || (data.route_details && data.route_details.length)) {
+            document.dispatchEvent(
+                new CustomEvent("chat-response", {
+                    detail: {
+                        live_cards_html: data.live_cards_html || "",
+                        route_details: data.route_details || [],
+                        guide: data.guide,
+                    },
+                })
+            );
+        }
     } catch (err) {
         console.error(err);
         (transportHost && onTransport ? transportHost : chat).addMessage("assistant", "Error");
